@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alemán: Verkehrsmittel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:linear-gradient(160deg,#fff6d6,#d9f2ff);color:#1f2a44;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:16px}h1{text-align:center;font-size:1.85rem;margin:10px 0}h2{font-size:1.45rem;margin:8px 0}
+.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 6px 18px rgba(0,0,0,.1);margin:14px 0}
+.btn{display:block;width:100%;font-size:1.25rem;padding:16px;margin:8px 0;border:0;border-radius:16px;cursor:pointer;color:#fff;background:#2b8de2;font-weight:700;min-height:52px;touch-action:manipulation}
+.btn.g{background:#22a35a}.btn.o{background:#f08a24}.btn.r{background:#c7362b}.btn.gray{background:#8a94a8}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1;min-width:140px}
+.topics label{display:block;font-size:1.2rem;padding:12px;background:#e8f3ff;border-radius:12px;margin:6px 0;cursor:pointer}
+.topics input{transform:scale(1.5);margin-right:12px}
+.q{font-size:1.4rem;font-weight:700;margin:6px 0 14px;word-wrap:break-word}.opt{background:#eef1f6;color:#1f2a44;text-align:left}
+.opt.ok{background:#22a35a;color:#fff}.opt.bad{background:#c7362b;color:#fff}
+.exp{font-size:1.1rem;background:#fff6d6;border-left:6px solid #ffbf00;padding:12px;border-radius:10px;margin-top:10px}
+.stats{display:flex;justify-content:space-between;font-size:1.1rem;font-weight:700;flex-wrap:wrap;gap:8px}
+.tag{display:inline-block;padding:4px 10px;border-radius:10px;background:#ffd9cc;font-size:.95rem;font-weight:700}
+.fc{min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.3rem;cursor:pointer;background:#e8f3ff;padding:16px}
+.timer{font-size:2rem;text-align:center;font-weight:800;color:#c7362b}.hid{display:none}.msg{font-size:1.25rem;text-align:center;font-weight:700;min-height:1.6em}
+ul{font-size:1.05rem}li{margin:6px 0}
+.chk{display:inline-block;margin-left:10px;background:#22a35a;color:#fff;border-radius:50%;width:2rem;height:2rem;line-height:2rem;text-align:center;font-size:1.3rem;font-weight:900;vertical-align:middle}.chk.no{display:none}
+.sen{font-size:1.35rem;background:#f4f7fb;border-radius:14px;padding:12px;margin:0 0 12px;text-align:center}
+.pic{display:flex;justify-content:center;margin:8px 0 12px}.pic svg{width:min(280px,80vw);height:auto;max-height:140px}
+.de{font-weight:800;color:#1f5fd1}.hint{font-size:1rem;color:#5a6478;text-align:center}
+a.back{color:#2b8de2;font-weight:700;text-decoration:none}
+.swatch{display:inline-block;width:1.2em;height:1.2em;border-radius:4px;vertical-align:middle;border:1px solid #999;margin-right:6px}
+</style>
+</head><body><div class="wrap">
+<p style="margin:0"><a class="back" href="https://korckyjals-grok-bot.github.io/aleman/" data-app="https://korckyjals-grok-bot.github.io/aleman/">⬅️ Alemán</a></p>
+<h1>🚌 Verkehrsmittel</h1>
+<div id="home" class="card">
+<p style="font-size:1.15rem;text-align:center">¡Hola, <span class="nm">amiguito</span>! Nombres, artículos, colores y <span class="de">ein / kein</span>. <a href="#" onclick="cambiarNombre();return false" style="font-size:.9rem;color:#2b8de2;white-space:nowrap">✏️ Cambiar apodo</a></p>
+<button class="btn g" onclick="showStudy()">📖 Estudiar</button>
+<div class="topics" id="topics">
+<label><input type="checkbox" value="name" checked>🚌 Nombres y artículos<span class="chk no" data-t="name">✔</span></label>
+<label><input type="checkbox" value="col" checked>🎨 Colores de la hoja<span class="chk no" data-t="col">✔</span></label>
+<label><input type="checkbox" value="ein" checked>✅ ein / eine / kein / keine<span class="chk no" data-t="ein">✔</span></label>
+<label><input type="checkbox" value="plu" checked>🔢 Singular y plural<span class="chk no" data-t="plu">✔</span></label>
+</div>
+<div class="row"><button class="btn" onclick="startPractice()">✏️ Practicar</button><button class="btn o" onclick="startChallenge()">⏱️ Desafío 60 s</button></div>
+<p style="text-align:center;font-size:1.05rem">✅ Desafío con <b>13 o más y sin errores</b> = check verde por tema.<br>🏆 Récord: <b id="best">0</b></p>
+</div>
+<div id="study" class="card hid">
+<h2 id="stTitle"></h2><div class="row" id="stTabs"></div>
+<div id="fc" class="card fc" onclick="flip()"></div>
+<p style="text-align:center">Toca la tarjeta para ver la explicación</p>
+<div class="row"><button class="btn gray" onclick="moveFc(-1)">⬅️ Anterior</button><button class="btn" onclick="moveFc(1)">Siguiente ➡️</button></div>
+<button class="btn r" onclick="home()">🏠 Inicio</button>
+</div>
+<div id="play" class="card hid">
+<div class="stats"><span>✅ <span id="sc">0</span></span><span>🔥 Racha: <span id="st">0</span></span><span id="cnt"></span></div>
+<div id="tm" class="timer hid"></div>
+<p><span class="tag" id="tg"></span></p>
+<div class="q" id="qt"></div>
+<div id="pic" class="pic hid" aria-hidden="false"></div>
+<div id="sen" class="sen"></div><div id="opts"></div>
+<div id="msg" class="msg"></div><div id="exp" class="exp hid"></div>
+<button class="btn g hid" id="nx" onclick="goNext()">Siguiente ➡️</button>
+<button class="btn r" onclick="finish()">Terminar</button>
+</div>
+<div id="sum" class="card hid"><h2 id="sumT"></h2><p id="sumP" style="font-size:1.15rem"></p><div id="sumL"></div>
+<button class="btn o hid" id="rep" onclick="repeatErrors()">🔁 Repasar errores</button>
+<button class="btn" onclick="home()">🏠 Inicio</button></div>
+</div>
+<script>
+/* Inline SVG icons — no visible name labels that leak the answer */
+const SVG={
+Auto:(c)=>`<svg viewBox="0 0 160 90" role="img" aria-label="Vehículo tipo automóvil de pasajeros"><rect x="20" y="38" width="120" height="28" rx="8" fill="${c||"#888"}"/><polygon points="45,38 60,18 100,18 115,38" fill="${c||"#888"}"/><circle cx="48" cy="68" r="10" fill="#333"/><circle cx="112" cy="68" r="10" fill="#333"/><rect x="62" y="22" width="18" height="14" fill="#cfe8ff"/><rect x="86" y="22" width="18" height="14" fill="#cfe8ff"/></svg>`,
+Roller:(c)=>`<svg viewBox="0 0 160 90" role="img" aria-label="Patinete con manillar y plataforma, sin motor"><circle cx="40" cy="70" r="12" fill="#333"/><circle cx="120" cy="70" r="12" fill="#333"/><rect x="40" y="62" width="80" height="8" rx="3" fill="${c||"#888"}"/><path d="M50 62 L50 28 L70 28" stroke="${c||"#888"}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="70" cy="28" r="4" fill="#333"/></svg>`,
+Schiff:(c)=>`<svg viewBox="0 0 160 90" role="img" aria-label="Barco con casco y mástil"><path d="M20 60 L140 60 L120 78 L40 78 Z" fill="${c||"#888"}"/><rect x="70" y="20" width="8" height="40" fill="#555"/><polygon points="78,22 110,45 78,45" fill="#eee"/><rect x="55" y="48" width="30" height="12" fill="#555"/></svg>`,
+LKW:(c)=>`<svg viewBox="0 0 160 90" role="img" aria-label="Camión de carga con caja rectangular"><rect x="15" y="28" width="85" height="40" rx="3" fill="${c||"#888"}"/><rect x="100" y="38" width="40" height="30" rx="4" fill="${c||"#666"}"/><rect x="118" y="44" width="14" height="12" fill="#cfe8ff"/><circle cx="40" cy="72" r="9" fill="#333"/><circle cx="75" cy="72" r="9" fill="#333"/><circle cx="125" cy="72" r="9" fill="#333"/></svg>`,
+Fahrrad:(c)=>`<svg viewBox="0 0 160 90" role="img" aria-label="Bicicleta con dos ruedas grandes"><circle cx="40" cy="60" r="18" fill="none" stroke="#333" stroke-width="4"/><circle cx="120" cy="60" r="18" fill="none" stroke="#333" stroke-width="4"/><path d="M40 60 L70 60 L95 35 L120 60" stroke="${c||"#888"}" stroke-width="4" fill="none"/><path d="M70 60 L55 35 H85" stroke="${c||"#888"}" stroke-width="4" fill="none"/><circle cx="70" cy="60" r="4" fill="#333"/></svg>`,
+Flugzeug:(c)=>`<svg viewBox="0 0 160 90" role="img" aria-label="Avión con alas y cola"><ellipse cx="80" cy="48" rx="55" ry="14" fill="${c||"#888"}"/><path d="M80 48 L30 20 L40 48 Z" fill="${c||"#777"}"/><path d="M80 48 L30 76 L40 48 Z" fill="${c||"#777"}"/><path d="M125 40 L150 30 L150 48 Z" fill="${c||"#666"}"/><circle cx="50" cy="48" r="3" fill="#cfe8ff"/></svg>`,
+Bus:(c)=>`<svg viewBox="0 0 160 90" role="img" aria-label="Autobús de pasajeros con varias ventanas"><rect x="15" y="25" width="130" height="42" rx="10" fill="${c||"#888"}"/><rect x="25" y="32" width="18" height="14" fill="#cfe8ff"/><rect x="50" y="32" width="18" height="14" fill="#cfe8ff"/><rect x="75" y="32" width="18" height="14" fill="#cfe8ff"/><rect x="100" y="32" width="18" height="14" fill="#cfe8ff"/><rect x="122" y="32" width="14" height="14" fill="#cfe8ff"/><circle cx="45" cy="72" r="10" fill="#333"/><circle cx="120" cy="72" r="10" fill="#333"/><line x1="95" y1="25" x2="95" y2="67" stroke="#555" stroke-width="2"/></svg>`,
+Strassenbahn:(c)=>`<svg viewBox="0 0 160 90" role="img" aria-label="Tranvía urbano con pantógrafo eléctrico arriba"><rect x="20" y="32" width="120" height="36" rx="8" fill="${c||"#888"}"/><rect x="30" y="38" width="20" height="12" fill="#cfe8ff"/><rect x="55" y="38" width="20" height="12" fill="#cfe8ff"/><rect x="80" y="38" width="20" height="12" fill="#cfe8ff"/><rect x="105" y="38" width="20" height="12" fill="#cfe8ff"/><path d="M80 32 L80 14 M60 14 H100" stroke="#333" stroke-width="3"/><circle cx="45" cy="72" r="8" fill="#333"/><circle cx="115" cy="72" r="8" fill="#333"/><line x1="20" y1="80" x2="140" y2="80" stroke="#999" stroke-width="2"/></svg>`,
+Zug:(c)=>`<svg viewBox="0 0 160 90" role="img" aria-label="Locomotora de tren de largo recorrido"><rect x="50" y="28" width="90" height="38" rx="6" fill="${c||"#888"}"/><rect x="20" y="40" width="35" height="26" rx="4" fill="${c||"#666"}"/><circle cx="35" cy="72" r="9" fill="#333"/><circle cx="75" cy="72" r="9" fill="#333"/><circle cx="110" cy="72" r="9" fill="#333"/><rect x="100" y="34" width="16" height="12" fill="#cfe8ff"/><rect x="60" y="18" width="14" height="12" fill="#555"/></svg>`
+};
+
+const VEH=[
+{k:"Auto",art:"das",ein:"ein",kein:"kein",pl:"Autos",color:"rot",colorHex:"#e53935",hasColor:true},
+{k:"Roller",art:"der",ein:"ein",kein:"kein",pl:"Roller",color:"gelb",colorHex:"#fdd835",hasColor:true},
+{k:"Schiff",art:"das",ein:"ein",kein:"kein",pl:"Schiffe",color:"orange",colorHex:"#fb8c00",hasColor:true},
+{k:"LKW",art:"der",ein:"ein",kein:"kein",pl:"LKWs",color:"grün",colorHex:"#43a047",hasColor:true},
+{k:"Fahrrad",art:"das",ein:"ein",kein:"kein",pl:"Fahrräder",color:"blau",colorHex:"#1e88e5",hasColor:true},
+{k:"Flugzeug",art:"das",ein:"ein",kein:"kein",pl:"Flugzeuge",color:"lila",colorHex:"#8e24aa",hasColor:true},
+{k:"Bus",art:"der",ein:"ein",kein:"kein",pl:"Busse",color:null,colorHex:"#888",hasColor:false},
+{k:"Straßenbahn",art:"die",ein:"eine",kein:"keine",pl:"Straßenbahnen",color:null,colorHex:"#888",hasColor:false,svg:"Strassenbahn"},
+{k:"Zug",art:"der",ein:"ein",kein:"kein",pl:"Züge",color:null,colorHex:"#888",hasColor:false}
+];
+function svgKey(v){return v.svg||v.k}
+function drawVeh(v,colored){const hex=colored&&v.hasColor?v.colorHex:"#7a8499";return SVG[svgKey(v)](hex)}
+
+const CK="aleman_check_verkehr",BK="verkehr_best";
+let chalT=[];
+function getCk(){try{return JSON.parse(localStorage.getItem(CK)||"[]")}catch(e){return[]}}
+function drawCk(){const c=getCk();document.querySelectorAll(".chk").forEach(e=>e.classList.toggle("no",!c.includes(e.dataset.t)))}
+const TN={name:"Nombres y artículos",col:"Colores",ein:"ein / kein",plu:"Singular / plural"};
+const CARDS={
+name:[
+["Verkehrsmittel","Medios de transporte. Aprende el artículo: der / die / das."],
+["der (masculino)","der Roller · der LKW · der Bus · der Zug"],
+["die (femenino)","die Straßenbahn"],
+["das (neutro)","das Auto · das Schiff · das Fahrrad · das Flugzeug"],
+["¡Ojo visual!","LKW = camión de carga · Bus = autobús de personas<br>Zug = tren · Straßenbahn = tranvía con cable arriba<br>Roller = patinete (no moto)"]
+],
+col:[
+["Colores de la hoja","Solo los colores que aparecen en la hoja de práctica (no inventamos)."],
+["Parejas","das Auto → <b>rot</b><br>der Roller → <b>gelb</b><br>das Schiff → <b>orange</b>"],
+["Más parejas","der LKW → <b>grün</b><br>das Fahrrad → <b>blau</b><br>das Flugzeug → <b>lila</b>"],
+["Frase modelo","Das ist ein Auto. Das Auto ist rot."]
+],
+ein:[
+["ein / eine","der/das → <b>ein</b><br>die → <b>eine</b>"],
+["kein / keine","Negación: ein→<b>kein</b>, eine→<b>keine</b>"],
+["Ejemplos","Ist das ein Bus? → Ja, das ist ein Bus.<br>Ist das ein Fahrrad? → Nein, das ist kein Fahrrad.<br>Ist das eine Straßenbahn? → Ja, das ist eine Straßenbahn."],
+["Plural","Sind das Autos? → Nein, das sind keine Autos.<br>Plural: siempre <b>keine</b> (no hay «ein» plural)."]
+],
+plu:[
+["Singular → plural","das Auto → die Autos<br>das Fahrrad → die Fahrräder<br>der Bus → die Busse<br>der Zug → die Züge"],
+["Das ist / Das sind","1 cosa: <b>Das ist</b> ein Zug.<br>Varias: <b>Das sind</b> Fahrräder."],
+["Modelo hoja","Das ist ein Zug. Das ist kein Bus.<br>Das sind Fahrräder. Das sind keine LKWs."]
+]
+};
+
+const $=id=>document.getElementById(id);
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function uniq(opts,need){const u=[];for(const o of opts){if(o!=null&&!u.includes(o))u.push(o);if(u.length>=need)break}return u}
+
+const G={
+name:[
+()=>{const v=rnd(VEH);return{q:"¿Cómo se llama este medio de transporte?",sen:"",pic:drawVeh(v,false),o:uniq([v.k,...shuf(VEH.filter(x=>x.k!==v.k).map(x=>x.k))],3),e:`Es <b>${v.art} ${v.k}</b>.`}},
+()=>{const v=rnd(VEH);return{q:"¿Qué artículo lleva?",sen:v.k,pic:drawVeh(v,false),o:uniq([v.art,...shuf(["der","die","das"].filter(a=>a!==v.art))],3),e:`<b>${v.art} ${v.k}</b>.`}},
+()=>{const v=rnd(VEH);return{q:`¿Cuál es «${v.art} …»?`,sen:"",o:uniq([v.k,...shuf(VEH.filter(x=>x.art!==v.art).map(x=>x.k))],3),e:`${v.art} <b>${v.k}</b>.`}},
+()=>{/* distinguish LKW vs Bus */
+  const pair=rnd([["LKW","Bus"],["Zug","Straßenbahn"],["Roller","Fahrrad"]]);
+  const v=VEH.find(x=>x.k===pair[0]);
+  return{q:"Mira el dibujo. ¿Qué es?",sen:"",pic:drawVeh(v,false),o:uniq([pair[0],pair[1],rnd(VEH.filter(x=>!pair.includes(x.k))).k],3),e:`Es <b>${v.art} ${v.k}</b>. ${pair[0]==="LKW"?"Caja de carga = LKW; ventanas de pasajeros = Bus.":pair[0]==="Zug"?"Locomotora = Zug; pantógrafo/cable = Straßenbahn.":"Patinete = Roller; dos ruedas grandes = Fahrrad."}`}},
+()=>{const v=rnd(VEH);return{q:"Elige el nombre con artículo correcto:",sen:"",pic:drawVeh(v,false),o:uniq([`${v.art} ${v.k}`,...shuf(VEH.filter(x=>x.k!==v.k)).slice(0,2).map(x=>`${x.art} ${x.k}`)],3),e:`Correcto: <b>${v.art} ${v.k}</b>.`}}
+],
+col:[
+()=>{const v=rnd(VEH.filter(x=>x.hasColor));return{q:"En la hoja de colores, ¿de qué color está pintado?",sen:"Mira la escena (solo colores de la hoja).",pic:drawVeh(v,true),o:uniq([v.color,...shuf(VEH.filter(x=>x.hasColor&&x.color!==v.color).map(x=>x.color))],3),e:`Según la hoja: <b>${v.art} ${v.k}</b> ist <b>${v.color}</b>.`}},
+()=>{const v=rnd(VEH.filter(x=>x.hasColor));return{q:`¿Qué vehículo es «${v.color}» en la hoja?`,sen:"",o:uniq([v.k,...shuf(VEH.filter(x=>x.hasColor&&x.k!==v.k).map(x=>x.k))],3),e:`${v.art} ${v.k} ist <b>${v.color}</b>.`}},
+()=>{const v=rnd(VEH.filter(x=>x.hasColor));const artDem=v.art==="die"?"Die":v.art==="der"?"Der":"Das";return{q:"Completa como en la hoja:",sen:`Das ist ${v.ein} ${v.k}. ${artDem} ${v.k} ist _____.`,pic:drawVeh(v,true),o:uniq([v.color,...shuf(["rot","gelb","orange","grün","blau","lila"].filter(c=>c!==v.color))],3),e:`${artDem} ${v.k} ist <b>${v.color}</b>.`}},
+()=>{const v=rnd(VEH.filter(x=>x.hasColor));return{q:"¿Cuál frase coincide con la hoja?",sen:"",pic:drawVeh(v,true),o:uniq([`${v.art==="die"?"Die":v.art==="der"?"Der":"Das"} ${v.k} ist ${v.color}.`,`${v.art==="die"?"Die":v.art==="der"?"Der":"Das"} ${v.k} ist ${rnd(VEH.filter(x=>x.hasColor&&x.color!==v.color)).color}.`],2).concat([`${v.art} ${v.k} ist schwarz.`]).slice(0,3),e:`En la hoja: <b>${v.art==="die"?"Die":v.art==="der"?"Der":"Das"} ${v.k} ist ${v.color}.</b>`}}
+],
+ein:[
+()=>{const shown=rnd(VEH);const ask=rnd(VEH);const same=shown.k===ask.k;
+  const ja=`Ja, das ist ${ask.ein} ${ask.k}`;
+  const nein=`Nein, das ist ${ask.kein} ${ask.k}`;
+  return{q:`Ist das ${ask.ein} ${ask.k}?`,sen:"",pic:drawVeh(shown,false),o:same?[ja,nein]:[nein,ja],e:same?`Sí: <b>${ja}.</b>`:`No es ${ask.k}. Respuesta: <b>${nein}.</b> (Es ${shown.art} ${shown.k}.)`}},
+()=>{const v=rnd(VEH.filter(x=>x.art==="die"));
+  return{q:`Ist das eine ${v.k}?`,sen:"",pic:drawVeh(v,false),o:[`Ja, das ist eine ${v.k}`,`Nein, das ist keine ${v.k}`,`Ja, das ist ein ${v.k}`],e:`die → <b>eine</b>. Ja, das ist eine ${v.k}.`}},
+()=>{const v=rnd(VEH.filter(x=>x.art!=="die"));const wrong=VEH.find(x=>x.k!==v.k);
+  return{q:`Ist das ${v.ein} ${wrong.k}?`,sen:"",pic:drawVeh(v,false),o:[`Nein, das ist ${wrong.kein} ${wrong.k}`,`Ja, das ist ${wrong.ein} ${wrong.k}`,`Nein, das ist ${wrong.art==="die"?"kein":"keine"} ${wrong.k}`],e:`No es ${wrong.k}. <b>Nein, das ist ${wrong.kein} ${wrong.k}.</b>`}},
+()=>{const v=rnd(VEH);return{q:"Elige la forma correcta de «un/una»:",sen:v.art+" "+v.k,o:uniq([v.ein,v.ein==="ein"?"eine":"ein","einen"],3),e:`${v.art} → <b>${v.ein}</b> ${v.k}.`}},
+()=>{const v=rnd(VEH);return{q:"Negación correcta:",sen:`Nein, das ist _____ ${v.k}.`,o:uniq([v.kein,v.kein==="kein"?"keine":"kein","keinen"],3),e:`${v.ein} → <b>${v.kein}</b> ${v.k}.`}},
+()=>{/* worksheet models */
+  const bank=[
+  {q:"Completa:",sen:"Das ist ein _____. Das ist kein Bus.",pic:drawVeh(VEH.find(x=>x.k==="Zug"),false),o:["Zug","Bus","Auto"],e:"Das ist ein <b>Zug</b>. Das ist kein Bus."},
+  {q:"Completa:",sen:"Das ist ein _____. Das ist kein Fahrrad.",pic:drawVeh(VEH.find(x=>x.k==="Auto"),false),o:["Auto","Fahrrad","Schiff"],e:"Das ist ein <b>Auto</b>. Das ist kein Fahrrad."},
+  {q:"Completa:",sen:"Das ist ein _____. Das ist kein Schiff.",pic:drawVeh(VEH.find(x=>x.k==="Flugzeug"),false),o:["Flugzeug","Schiff","LKW"],e:"Das ist ein <b>Flugzeug</b>. Das ist kein Schiff."}
+  ];return rnd(bank)}
+],
+plu:[
+()=>{return{q:"¿Singular o plural?",sen:"Das sind Fahrräder.",o:["Plural","Singular"],e:"<b>Das sind</b> + Fahrräder = plural."}},
+()=>{return{q:"¿Singular o plural?",sen:"Das ist ein Zug.",o:["Singular","Plural"],e:"<b>Das ist</b> ein Zug = singular."}},
+()=>{const v=rnd(VEH);return{q:"¿Cuál es el plural?",sen:v.art+" "+v.k,o:uniq([v.pl,...shuf(VEH.filter(x=>x.k!==v.k).map(x=>x.pl))],3),e:`${v.art} ${v.k} → <b>die ${v.pl}</b>.`}},
+()=>{return{q:"Completa (plural):",sen:"Das sind _____. Das sind keine LKWs.",pic:SVG.Fahrrad("#7a8499")+SVG.Fahrrad("#7a8499"),o:["Fahrräder","Fahrrad","Autos"],e:"Das sind <b>Fahrräder</b>. Das sind keine LKWs."}},
+()=>{return{q:"Sind das Autos?",sen:"(En la imagen hay dos zapatos, no autos)",pic:`<svg viewBox="0 0 160 90" role="img" aria-label="Dos zapatos, no vehículos"><ellipse cx="45" cy="55" rx="28" ry="14" fill="#7a8499"/><ellipse cx="115" cy="55" rx="28" ry="14" fill="#7a8499"/><rect x="30" y="40" width="30" height="16" rx="6" fill="#5a6478"/><rect x="100" y="40" width="30" height="16" rx="6" fill="#5a6478"/></svg>`,o:["Nein, das sind keine Autos","Ja, das sind Autos","Nein, das ist kein Auto"],e:"No son autos → <b>Nein, das sind keine Autos</b>."}},
+()=>{const v=rnd(VEH);return{q:"Elige la frase plural correcta:",sen:"",o:[`Das sind ${v.pl}.`,`Das ist ${v.ein} ${v.pl}.`,`Das sind ${v.kein} ${v.k}.`],e:`Plural: <b>Das sind ${v.pl}.</b>`}},
+()=>{return{q:"Negación en plural:",sen:"Nein, das sind _____ Autos.",o:["keine","kein","keineine"],e:"Plural → siempre <b>keine</b>."}}
+]
+};
+
+$("best").textContent=localStorage.getItem(BK)||0;
+function show(id){["home","study","play","sum"].forEach(x=>$(x).classList.toggle("hid",x!==id))}
+function home(){stop();drawCk();$("best").textContent=localStorage.getItem(BK)||0;document.querySelectorAll(".nm").forEach(e=>e.textContent=NM());show("home")}
+let fcT="name",fcI=0,fcF=false;
+function showStudy(){$("stTabs").innerHTML=Object.keys(TN).map(k=>`<button class="btn ${k==fcT?'g':'gray'}" onclick="fcT='${k}';fcI=0;showStudy()">${TN[k]}</button>`).join("");fcF=false;drawFc();show("study")}
+function drawFc(){const c=CARDS[fcT][fcI];$("fc").innerHTML=fcF?`<div>${c[1]}</div>`:`<b>${c[0]}</b>`;$("stTitle").textContent=`📖 ${TN[fcT]} (${fcI+1}/${CARDS[fcT].length})`}
+function flip(){fcF=!fcF;drawFc()}
+function moveFc(d){const n=CARDS[fcT].length;fcI=(fcI+d+n)%n;fcF=false;drawFc()}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+const $sel=()=>{const s=[...document.querySelectorAll("#topics input:checked")].map(i=>i.value);return s.length?s:Object.keys(TN)};
+let topics=[],cur=null,score=0,streak=0,done=0,missedL=[],answered=false,chal=false,timer=null,left=0,lastT="",repeatQ=[];
+function begin(t,isChal){topics=t;score=0;streak=0;done=0;missedL=[];chal=isChal;$("sc").textContent=0;$("st").textContent=0;show("play");stop();
+if(chal){left=60;$("tm").classList.remove("hid");$("tm").textContent="⏱️ 60";timer=setInterval(()=>{left--;$("tm").textContent="⏱️ "+left;if(left<=0)finish()},1000)}else $("tm").classList.add("hid");next()}
+function startPractice(){repeatQ=[];begin($sel(),false)}
+function startChallenge(){repeatQ=[];chalT=$sel();begin(chalT,true)}
+function repeatErrors(){repeatQ=missedL.slice();begin(Object.keys(TN),false)}
+function gen(){
+  if(repeatQ.length)return repeatQ.shift();
+  for(let i=0;i<80;i++){
+    const c=rnd(topics);
+    const q=rnd(G[c])();
+    if(!q)continue;q.c=c;
+    if(!q.right)q.right=q.o[0];
+    const key=(q.sen||"")+q.q+q.right;
+    if(key!==lastT&&new Set(q.o).size===q.o.length)return q;
+  }
+  const v=rnd(VEH);return{c:"name",q:"¿Artículo?",sen:v.k,o:[v.art,"die","das"].filter((x,i,a)=>a.indexOf(x)===i).slice(0,3),right:v.art,e:v.art+" "+v.k};
+}
+let lock=0;function goNext(){if(Date.now()-lock<400)return;lock=Date.now();next()}
+function next(){cur=gen();lastT=(cur.sen||"")+cur.q;answered=false;$("tg").textContent=TN[cur.c];$("qt").textContent=cur.q;$("sen").innerHTML=cur.sen||"";$("sen").classList.toggle("hid",!cur.sen);$("cnt").textContent="Preguntas: "+done;
+if(cur.pic){$("pic").innerHTML=cur.pic;$("pic").classList.remove("hid")}else{$("pic").innerHTML="";$("pic").classList.add("hid")}
+$("opts").innerHTML="";$("msg").textContent="";$("exp").classList.add("hid");$("nx").classList.add("hid");
+shuf(cur.o.slice()).forEach(o=>{const b=document.createElement("button");b.className="btn opt";b.textContent=o;b.onclick=()=>answer(b,o);$("opts").appendChild(b)})}
+const GOOD=["¡Muy bien! 🎉","¡Excelente! ⭐","¡Correcto! 👏","¡Eres un crack! 🚀","¡Súper! 💪"];
+function answer(b,o){if(answered)return;answered=true;done++;const ok=o===cur.right;
+[...$("opts").children].forEach(x=>{if(x.textContent===cur.right)x.classList.add("ok")});
+if(ok){score++;streak++;$("msg").textContent=rnd(GOOD)+(streak>=3?` ¡Racha de ${streak}! 🔥`:"")}
+else{if(b)b.classList.add("bad");streak=0;missedL.push(cur);$("msg").textContent="¡Casi! Mira la respuesta correcta 💡"}
+$("sc").textContent=score;$("st").textContent=streak;$("cnt").textContent="Preguntas: "+done;
+if(chal){setTimeout(()=>{if(chal&&left>0)next()},ok?600:1800);return}
+$("exp").innerHTML="ℹ️ "+cur.e;$("exp").classList.remove("hid");$("nx").classList.remove("hid")}
+function finish(){stop();const wasChal=chal;chal=false;let t="¡Buen trabajo, "+NM()+"! 🌟";
+if(wasChal){const best=+(localStorage.getItem(BK)||0);if(score>best){localStorage.setItem(BK,score);t="🏆 ¡Nuevo récord: "+score+"!"}}
+if(wasChal&&score>=13&&done===score){const c=getCk();chalT.forEach(x=>{if(!c.includes(x))c.push(x)});localStorage.setItem(CK,JSON.stringify(c));drawCk();t="✅ ¡Tema superado! "+score+" sin errores. ¡Bravo, "+NM()+"!"}
+$("sumT").textContent=t;$("sumP").textContent=`Respondiste bien ${score} de ${done} preguntas.`;
+$("sumL").innerHTML=missedL.length?"<h3>Para repasar:</h3><ul>"+missedL.map(q=>`<li><b>${q.q}</b> ${q.sen||""}<br>✔️ ${q.right} — ${q.e}</li>`).join("")+"</ul>":"<p>¡No tuviste errores! 🎉</p>";
+$("rep").classList.toggle("hid",!missedL.length);show("sum")}
+drawCk();
+window.__TEST__=()=>({cur,score,done,chal,missedL,finish,getCk,CK,BK,topics:()=>topics,setScore:(s,d)=>{score=s;done=d;$("sc").textContent=s;$("cnt").textContent="Preguntas: "+d},forceChal:(t)=>{chal=true;chalT=t||Object.keys(TN)}});
+</script>
+<div id="nmBox" style="display:none;position:fixed;inset:0;background:rgba(31,42,68,.55);z-index:99;align-items:center;justify-content:center;padding:16px">
+<form id="nmForm" style="background:#fff;border-radius:20px;padding:24px;max-width:420px;width:100%;text-align:center;font-family:inherit">
+<p style="font-size:1.4rem;font-weight:700;margin:0 0 12px">👋 ¿Cómo te llamamos?</p>
+<p style="font-size:1.05rem;margin:0 0 12px">Apodo opcional (no hace falta tu nombre real)</p>
+<input id="nmIn" maxlength="20" autocomplete="off" style="width:100%;font-size:1.4rem;padding:12px;border:2px solid #2b8de2;border-radius:12px;text-align:center">
+<button type="submit" style="width:100%;font-size:1.3rem;padding:14px;margin-top:12px;border:0;border-radius:14px;background:#22a35a;color:#fff;font-weight:700;cursor:pointer">¡Listo! ✅</button>
+<button type="button" onclick="document.getElementById('nmBox').style.display='none'" style="width:100%;font-size:1.1rem;padding:12px;margin-top:8px;border:0;border-radius:14px;background:#8a94a8;color:#fff;font-weight:700;cursor:pointer">Seguir como amiguito</button>
+</form></div>
+<script>
+(function(){
+const K="sociales_nombre";
+function clean(s){return (s||"").replace(/[<>"]/g,"").trim().slice(0,20)}
+try{const q=clean(new URLSearchParams(location.search).get("nombre"));if(q)localStorage.setItem(K,q)}catch(e){}
+window.NM=function(){try{return clean(localStorage.getItem(K))||"amiguito"}catch(e){return"amiguito"}};
+function apply(){document.querySelectorAll(".nm").forEach(e=>e.textContent=NM());
+const n=(function(){try{return clean(localStorage.getItem(K))}catch(e){return""}})();
+document.querySelectorAll("a[data-app]").forEach(a=>{a.href=a.dataset.app+(n?"?nombre="+encodeURIComponent(n):"")})}
+window.cambiarNombre=function(){const b=document.getElementById("nmBox"),i=document.getElementById("nmIn");i.value=NM()=="amiguito"?"":NM();b.style.display="flex";i.focus()};
+document.getElementById("nmForm").onsubmit=function(ev){ev.preventDefault();const v=clean(document.getElementById("nmIn").value);if(!v){document.getElementById("nmIn").focus();return}
+try{localStorage.setItem(K,v)}catch(e){}document.getElementById("nmBox").style.display="none";apply()};
+apply();
+})();
+</script>
+</body></html>
