@@ -8,7 +8,7 @@
 .wrap{max-width:760px;margin:0 auto;padding:16px}h1{text-align:center;font-size:1.85rem;margin:10px 0}h2{font-size:1.45rem;margin:8px 0}
 .card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 6px 18px rgba(0,0,0,.1);margin:14px 0}
 .btn{display:block;width:100%;font-size:1.25rem;padding:16px;margin:8px 0;border:0;border-radius:16px;cursor:pointer;color:#fff;background:#2b8de2;font-weight:700;min-height:52px;touch-action:manipulation}
-.btn.g{background:#22a35a}.btn.o{background:#f08a24}.btn.r{background:#c7362b}.btn.gray{background:#8a94a8}
+.btn.g{background:#22a35a}.btn.o{background:#f08a24}.btn.r{background:#c7362b}.btn.gray{background:#8a94a8}.btn.p{background:#7b4fd6}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1;min-width:140px}
 .topics label{display:block;font-size:1.2rem;padding:12px;background:#e8f3ff;border-radius:12px;margin:6px 0;cursor:pointer}
 .topics input{transform:scale(1.5);margin-right:12px}
@@ -26,6 +26,15 @@ ul{font-size:1.05rem}li{margin:6px 0}
 .de{font-weight:800;color:#1f5fd1}.hint{font-size:1rem;color:#5a6478;text-align:center}
 a.back{color:#2b8de2;font-weight:700;text-decoration:none}
 .swatch{display:inline-block;width:1.2em;height:1.2em;border-radius:4px;vertical-align:middle;border:1px solid #999;margin-right:6px}
+
+@media (max-width:420px){#home .row.modes .btn#bPractice{flex-basis:100%}}
+.unote{background:#f1ebff;border-radius:12px;padding:10px 12px;font-size:1.05rem;margin:10px 0;text-align:center}
+.modeU{margin:0 0 6px;text-align:center;font-weight:800;color:#7b4fd6;font-size:1.15rem}
+#sumT.neutral{color:#1f2a44}
+.lastfb{font-size:1.1rem;font-weight:700;padding:12px;border-radius:10px;margin:4px 0 10px;border-left:6px solid}
+.lastfb .lx{font-weight:400;font-size:1.02rem;color:#1f2a44}.lastfb .ans{color:#1f2a44}
+.lastfb.bad{background:#fff0ee;border-color:#c7362b;color:#a3231a}
+.lastfb.ok{background:#e9f7ee;border-color:#22a35a;color:#17663a}
 </style>
 </head><body><div class="wrap">
 <p style="margin:0"><a class="back" href="https://korckyjals-grok-bot.github.io/aleman/" data-app="https://korckyjals-grok-bot.github.io/aleman/">⬅️ Alemán</a></p>
@@ -39,8 +48,9 @@ a.back{color:#2b8de2;font-weight:700;text-decoration:none}
 <label><input type="checkbox" value="ein" checked>✅ ein / eine / kein / keine<span class="chk no" data-t="ein">✔</span></label>
 <label><input type="checkbox" value="plu" checked>🔢 Singular y plural<span class="chk no" data-t="plu">✔</span></label>
 </div>
-<div class="row"><button class="btn" onclick="startPractice()">✏️ Practicar</button><button class="btn o" onclick="startChallenge()">⏱️ Desafío 60 s</button></div>
-<p style="text-align:center;font-size:1.05rem">✅ Desafío con <b>13 o más y sin errores</b> = check verde por tema.<br>🏆 Récord: <b id="best">0</b></p>
+<div class="row modes"><button class="btn" id="bPractice" onclick="startPractice()">✏️ Practicar</button><button class="btn o" onclick="startChallenge()">⏱️ Desafío&nbsp;60&nbsp;s</button><button class="btn p" id="bUntimed" onclick="startUntimed()">🧩 Desafío sin&nbsp;tiempo</button></div>
+<p style="text-align:center;font-size:1.05rem">✅ Desafío&nbsp;60&nbsp;s con <b>13 o más y sin errores</b> = check verde por tema.<br>🏆 Récord: <b id="best">0</b><br><span class="hint">En los desafíos solo hay opción múltiple. Solo práctica: no hay notas.</span></p>
+<p class="unote" id="untimedNote">🧩 <b>Desafío sin tiempo:</b> 9 preguntas de los 4 temas, sin reloj. Ves tus aciertos y errores, pero no cambia el récord ni la marca verde.<br><span id="bestU">🧩 Aún no tienes mejor marca en el Desafío sin tiempo.</span></p>
 </div>
 <div id="study" class="card hid">
 <h2 id="stTitle"></h2><div class="row" id="stTabs"></div>
@@ -50,7 +60,8 @@ a.back{color:#2b8de2;font-weight:700;text-decoration:none}
 <button class="btn r" onclick="home()">🏠 Inicio</button>
 </div>
 <div id="play" class="card hid">
-<div class="stats"><span>✅ <span id="sc">0</span></span><span>🔥 Racha: <span id="st">0</span></span><span id="cnt"></span></div>
+<p class="modeU hid" id="modeU">🧩 Desafío sin tiempo</p>
+<div class="stats"><span>✅ <span id="scLab"></span><span id="sc">0</span></span><span id="erBox" class="hid">❌ Errores: <span id="er">0</span></span><span>🔥 Racha: <span id="st">0</span></span><span id="cnt"></span></div>
 <div id="tm" class="timer hid"></div>
 <p><span class="tag" id="tg"></span></p>
 <div class="q" id="qt"></div>
@@ -60,9 +71,11 @@ a.back{color:#2b8de2;font-weight:700;text-decoration:none}
 <button class="btn g hid" id="nx" onclick="goNext()">Siguiente ➡️</button>
 <button class="btn r" onclick="finish()">Terminar</button>
 </div>
-<div id="sum" class="card hid"><h2 id="sumT"></h2><p id="sumP" style="font-size:1.15rem"></p><div id="sumL"></div>
+<div id="sum" class="card hid"><div id="sumLast" class="lastfb hid" aria-live="polite"></div><h2 id="sumT"></h2><p id="sumP" style="font-size:1.15rem"></p><div id="sumL"></div>
+<button class="btn p hid" id="again" onclick="startUntimed()">🔁 Otra vez sin tiempo</button>
 <button class="btn o hid" id="rep" onclick="repeatErrors()">🔁 Repasar errores</button>
 <button class="btn" onclick="home()">🏠 Inicio</button></div>
+<p class="hint">v1.1.0 · Solo práctica · <a class="back" href="https://korckyjals-grok-bot.github.io/aleman/" data-app="https://korckyjals-grok-bot.github.io/aleman/" title="Volver a todas las apps de alemán" aria-label="Volver a todas las apps de alemán">⬅️ Alemán</a></p>
 </div>
 <script>
 /* Inline SVG icons — no visible name labels that leak the answer */
@@ -129,6 +142,189 @@ function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 function rnd(a){return a[Math.floor(Math.random()*a.length)]}
 function uniq(opts,need){const u=[];for(const o of opts){if(o!=null&&!u.includes(o))u.push(o);if(u.length>=need)break}return u}
 
+/* prototype: pool + clash + queue for Verkehrsmittel untimed */
+const BK_UNTIMED="verkehr_best_untimed",UNTIMED_N=9;
+const TOPICS=["name","col","ein","plu"];
+
+function clampUntimedBest(v,max){
+  max=max==null?UNTIMED_N:max;
+  const s=v==null?"":String(v);
+  if(!/^(0|[1-9]\d*)$/.test(s))return 0;
+  const n=Number(s);
+  return Number.isInteger(n)&&n>=0&&n<=max?n:0;
+}
+function getUntimedBest(st){try{return clampUntimedBest(st.getItem(BK_UNTIMED))}catch(e){return 0}}
+function applyUntimed(st,score,goal,completed){
+  const best=getUntimedBest(st),out={record:false,best,saved:false};
+  if(!completed)return out;
+  if(clampUntimedBest(score,goal)!==score)return out;
+  if(score>best){st.setItem(BK_UNTIMED,String(score));out.record=true;out.best=score;out.saved=true}
+  return out;
+}
+
+function restKeys(k){return VEH.filter(x=>x.k!==k).map(x=>x.k)}
+function demArt(v){return v.art==="die"?"Die":v.art==="der"?"Der":"Das"}
+
+function buildPool(){
+  const items=[];
+  const add=it=>{items.push(it);return it};
+  VEH.forEach(v=>{
+    add({id:"name-pic-"+v.k,c:"name",nouns:[v.k],q:"¿Cómo se llama este medio de transporte?",sen:"",pic:drawVeh(v,false),
+      o:uniq([v.k,...restKeys(v.k)],3),right:v.k,e:`Es <b>${v.art} ${v.k}</b>.`});
+    add({id:"art-"+v.k,c:"name",nouns:[v.k],q:"¿Qué artículo lleva?",sen:v.k,pic:drawVeh(v,false),
+      o:uniq([v.art,...["der","die","das"].filter(a=>a!==v.art)],3),right:v.art,e:`<b>${v.art} ${v.k}</b>.`});
+    add({id:"which-art-"+v.k,c:"name",nouns:[v.k],q:`¿Cuál es «${v.art} …»?`,sen:"",
+      o:uniq([v.k,...VEH.filter(x=>x.art!==v.art).map(x=>x.k)],3),right:v.k,e:`${v.art} <b>${v.k}</b>.`});
+    add({id:"artname-"+v.k,c:"name",nouns:[v.k],q:"Elige el nombre con artículo correcto:",sen:"",pic:drawVeh(v,false),
+      o:uniq([`${v.art} ${v.k}`,...VEH.filter(x=>x.k!==v.k).slice(0,2).map(x=>`${x.art} ${x.k}`)],3),right:`${v.art} ${v.k}`,e:`Correcto: <b>${v.art} ${v.k}</b>.`});
+  });
+  [["LKW","Bus","Caja de carga = LKW; ventanas de pasajeros = Bus."],
+   ["Zug","Straßenbahn","Locomotora = Zug; pantógrafo/cable = Straßenbahn."],
+   ["Roller","Fahrrad","Patinete = Roller; dos ruedas grandes = Fahrrad."]].forEach(pair=>{
+    const v=VEH.find(x=>x.k===pair[0]);
+    const third=VEH.find(x=>x.k!==pair[0]&&x.k!==pair[1]);
+    add({id:"dist-"+pair[0],c:"name",nouns:[pair[0],pair[1]],q:"Mira el dibujo. ¿Qué es?",sen:"",pic:drawVeh(v,false),
+      o:uniq([pair[0],pair[1],third.k],3),right:pair[0],e:`Es <b>${v.art} ${v.k}</b>. ${pair[2]}`});
+  });
+  VEH.filter(x=>x.hasColor).forEach(v=>{
+    add({id:"col-of-"+v.k,c:"col",nouns:[v.k],color:v.color,q:"En la hoja de colores, ¿de qué color está pintado?",sen:"Mira la escena (solo colores de la hoja).",pic:drawVeh(v,true),
+      o:uniq([v.color,...VEH.filter(x=>x.hasColor&&x.color!==v.color).map(x=>x.color)],3),right:v.color,e:`Según la hoja: <b>${v.art} ${v.k}</b> ist <b>${v.color}</b>.`});
+    add({id:"which-col-"+v.k,c:"col",nouns:[v.k],color:v.color,q:`¿Qué vehículo es «${v.color}» en la hoja?`,sen:"",
+      o:uniq([v.k,...VEH.filter(x=>x.hasColor&&x.k!==v.k).map(x=>x.k)],3),right:v.k,e:`${v.art} ${v.k} ist <b>${v.color}</b>.`});
+    const artDem=demArt(v);
+    add({id:"complete-col-"+v.k,c:"col",nouns:[v.k],color:v.color,q:"Completa como en la hoja:",sen:`Das ist ${v.ein} ${v.k}. ${artDem} ${v.k} ist _____.`,pic:drawVeh(v,true),
+      o:uniq([v.color,...["rot","gelb","orange","grün","blau","lila"].filter(c=>c!==v.color)],3),right:v.color,e:`${artDem} ${v.k} ist <b>${v.color}</b>.`});
+    const ok=`${artDem} ${v.k} ist ${v.color}.`;
+    const wrongC=VEH.find(x=>x.hasColor&&x.color!==v.color).color;
+    add({id:"phrase-col-"+v.k,c:"col",nouns:[v.k],color:v.color,q:"¿Cuál frase coincide con la hoja?",sen:"",pic:drawVeh(v,true),
+      o:uniq([ok,`${artDem} ${v.k} ist ${wrongC}.`,`${v.art} ${v.k} ist schwarz.`],3),right:ok,e:`En la hoja: <b>${ok}</b>`});
+  });
+  VEH.forEach(v=>{
+    const ja=`Ja, das ist ${v.ein} ${v.k}`;
+    const nein=`Nein, das ist ${v.kein} ${v.k}`;
+    add({id:"istein-yes-"+v.k,c:"ein",nouns:[v.k],q:`Ist das ${v.ein} ${v.k}?`,sen:"",pic:drawVeh(v,false),
+      o:[ja,nein],right:ja,e:`Sí: <b>${ja}.</b>`});
+    const wrong=VEH.find(x=>x.k!==v.k);
+    add({id:"istein-no-"+v.k,c:"ein",nouns:[v.k,wrong.k],q:`Ist das ${wrong.ein} ${wrong.k}?`,sen:"",pic:drawVeh(v,false),
+      o:[`Nein, das ist ${wrong.kein} ${wrong.k}`,`Ja, das ist ${wrong.ein} ${wrong.k}`,`Nein, das ist ${wrong.art==="die"?"kein":"keine"} ${wrong.k}`],
+      right:`Nein, das ist ${wrong.kein} ${wrong.k}`,e:`No es ${wrong.k}. <b>Nein, das ist ${wrong.kein} ${wrong.k}.</b> (Es ${v.art} ${v.k}.)`});
+    add({id:"ein-form-"+v.k,c:"ein",nouns:[v.k],q:"Elige la forma correcta de «un/una»:",sen:v.art+" "+v.k,
+      o:uniq([v.ein,v.ein==="ein"?"eine":"ein","einen"],3),right:v.ein,e:`${v.art} → <b>${v.ein}</b> ${v.k}.`});
+    add({id:"kein-form-"+v.k,c:"ein",nouns:[v.k],q:"Negación correcta:",sen:`Nein, das ist _____ ${v.k}.`,
+      o:uniq([v.kein,v.kein==="kein"?"keine":"kein","keinen"],3),right:v.kein,e:`${v.ein} → <b>${v.kein}</b> ${v.k}.`});
+  });
+  const str=VEH.find(x=>x.art==="die");
+  add({id:"eine-"+str.k,c:"ein",nouns:[str.k],q:`Ist das eine ${str.k}?`,sen:"",pic:drawVeh(str,false),
+    o:[`Ja, das ist eine ${str.k}`,`Nein, das ist keine ${str.k}`,`Ja, das ist ein ${str.k}`],right:`Ja, das ist eine ${str.k}`,e:`die → <b>eine</b>. Ja, das ist eine ${str.k}.`});
+  [
+    {id:"ws-Zug",k:"Zug",sen:"Das ist ein _____. Das ist kein Bus.",o:["Zug","Bus","Auto"],e:"Das ist ein <b>Zug</b>. Das ist kein Bus.",nouns:["Zug","Bus"]},
+    {id:"ws-Auto",k:"Auto",sen:"Das ist ein _____. Das ist kein Fahrrad.",o:["Auto","Fahrrad","Schiff"],e:"Das ist ein <b>Auto</b>. Das ist kein Fahrrad.",nouns:["Auto","Fahrrad"]},
+    {id:"ws-Flugzeug",k:"Flugzeug",sen:"Das ist ein _____. Das ist kein Schiff.",o:["Flugzeug","Schiff","LKW"],e:"Das ist ein <b>Flugzeug</b>. Das ist kein Schiff.",nouns:["Flugzeug","Schiff"]}
+  ].forEach(w=>{
+    const v=VEH.find(x=>x.k===w.k);
+    add({id:w.id,c:"ein",nouns:w.nouns,q:"Completa:",sen:w.sen,pic:drawVeh(v,false),o:w.o,right:w.o[0],e:w.e});
+  });
+  add({id:"sgpl-fahrrader",c:"plu",nouns:["Fahrrad"],q:"¿Singular o plural?",sen:"Das sind Fahrräder.",o:["Plural","Singular"],right:"Plural",e:"<b>Das sind</b> + Fahrräder = plural."});
+  add({id:"sgpl-zug",c:"plu",nouns:["Zug"],q:"¿Singular o plural?",sen:"Das ist ein Zug.",o:["Singular","Plural"],right:"Singular",e:"<b>Das ist</b> ein Zug = singular."});
+  VEH.forEach(v=>{
+    add({id:"pl-"+v.k,c:"plu",nouns:[v.k],q:"¿Cuál es el plural?",sen:v.art+" "+v.k,
+      o:uniq([v.pl,...VEH.filter(x=>x.k!==v.k).map(x=>x.pl)],3),right:v.pl,e:`${v.art} ${v.k} → <b>die ${v.pl}</b>.`});
+    add({id:"plsatz-"+v.k,c:"plu",nouns:[v.k],q:"Elige la frase plural correcta:",sen:"",
+      o:[`Das sind ${v.pl}.`,`Das ist ${v.ein} ${v.pl}.`,`Das sind ${v.kein} ${v.k}.`],right:`Das sind ${v.pl}.`,e:`Plural: <b>Das sind ${v.pl}.</b>`});
+  });
+  add({id:"pl-complete-fahrrader",c:"plu",nouns:["Fahrrad","LKW"],q:"Completa (plural):",sen:"Das sind _____. Das sind keine LKWs.",pic:SVG.Fahrrad("#7a8499")+SVG.Fahrrad("#7a8499"),
+    o:["Fahrräder","Fahrrad","Autos"],right:"Fahrräder",e:"Das sind <b>Fahrräder</b>. Das sind keine LKWs."});
+  add({id:"pl-shoes",c:"plu",nouns:["Auto"],q:"Sind das Autos?",sen:"(En la imagen hay dos zapatos, no autos)",
+    pic:`<svg viewBox="0 0 160 90" role="img" aria-label="Dos zapatos, no vehículos"><ellipse cx="45" cy="55" rx="28" ry="14" fill="#7a8499"/><ellipse cx="115" cy="55" rx="28" ry="14" fill="#7a8499"/><rect x="30" y="40" width="30" height="16" rx="6" fill="#5a6478"/><rect x="100" y="40" width="30" height="16" rx="6" fill="#5a6478"/></svg>`,
+    o:["Nein, das sind keine Autos","Ja, das sind Autos","Nein, das ist kein Auto"],right:"Nein, das sind keine Autos",e:"No son autos → <b>Nein, das sind keine Autos</b>."});
+  add({id:"keine-pl",c:"plu",nouns:["Auto"],q:"Negación en plural:",sen:"Nein, das sind _____ Autos.",o:["keine","kein","keineine"],right:"keine",e:"Plural → siempre <b>keine</b>."});
+  return items;
+}
+
+function norm(x){return " "+String(x||"").replace(/<[^>]+>/g," ").replace(/[^\p{L}\p{N}-]+/gu," ").toLowerCase().trim()+" "}
+function hasW(t,w){const n=norm(w).trim();return n?t.indexOf(" "+n+" ")>=0:false}
+function strip(x){return String(x||"").replace(/<[^>]+>/g," ")}
+function filled(it){return String(it.sen||"").replace("_____",it.right)}
+const ARTS=["der","die","das","dem","den","des","ein","eine","einen","einem","einer","kein","keine","keinen"];
+const MEMO={};
+function allText(it){
+  if(MEMO[it.id])return MEMO[it.id];
+  return MEMO[it.id]=norm([it.q,filled(it),it.sen,strip(it.e),it.right,it.color].concat(it.o||[]).join(" | "));
+}
+function nounsOf(it){return it.nouns||[]}
+function gapCtx(b){
+  if(!b.sen||String(b.sen).indexOf("_____")<0)return [];
+  const CLOSED=" der die das dem den des ein eine einen einem einer kein keine keinen rot gelb orange grün blau lila plural singular ";
+  if(CLOSED.indexOf(" "+norm(b.right).trim()+" ")>=0)return [];
+  const p=String(b.sen).split("_____"),l=norm(p[0]).trim().split(" ").filter(Boolean),r=norm(p[1]||"").trim().split(" ").filter(Boolean),a=norm(b.right).trim(),out=[];
+  if(l.length&&a)out.push(l[l.length-1]+" "+a);
+  if(r.length&&a)out.push(a+" "+r[0]);
+  return out;
+}
+function reveals(a,b){
+  if(a===b)return false;
+  const t=allText(a);
+  if(b.sen&&String(b.sen).indexOf("_____")>=0&&hasW(t,filled(b)))return "frase";
+  for(const g of gapCtx(b)) if(hasW(t,g)) return "frase";
+  if(b.right&&String(b.right).split(/\s+/).length>=3&&hasW(t,b.right))return "frase";
+  for(const n of nounsOf(b)){
+    for(const art of ARTS) if(hasW(t,art+" "+n)) return "art";
+    const v=VEH.find(x=>x.k===n);
+    if(v){
+      if(hasW(t,"die "+v.pl)||hasW(t,v.pl)&&hasW(t,n)) { /* plural form of this noun */ 
+        if(b.id&&(b.id.startsWith("pl-")||b.id.startsWith("plsatz-")||b.right===v.pl)&&hasW(t,v.pl)) return "plural";
+      }
+      if(v.hasColor&&b.color===v.color&&hasW(t,v.color)&&hasW(t,n)) return "color";
+    }
+  }
+  /* dibujo: el mismo svg de un vehículo (sin zapatos) */
+  if(a.pic&&b.pic&&a.pic===b.pic&&a.pic.indexOf("zapatos")<0) return "dibujo";
+  return false;
+}
+function clash(a,b){
+  if(a===b||a.id===b.id)return true;
+  const na=nounsOf(a),nb=nounsOf(b);
+  if(na.some(x=>nb.includes(x)))return true;
+  return !!(reveals(a,b)||reveals(b,a));
+}
+function clashMap(items){
+  for(const k of Object.keys(MEMO)) delete MEMO[k];
+  const m={}; items.forEach(x=>m[x.id]={});
+  for(let i=0;i<items.length;i++) for(let j=i+1;j<items.length;j++) if(clash(items[i],items[j])){m[items[i].id][items[j].id]=1;m[items[j].id][items[i].id]=1}
+  return m;
+}
+function shuffle(a,rng){rng=rng||Math.random;a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function wshuffle(list,rng){return list.map(it=>[Math.max(1e-12,-Math.log(1-rng())),it]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
+function topicQuota(n,topics,rng){
+  const q={},base=Math.floor(n/topics.length);let rem=n-base*topics.length;
+  topics.forEach(t=>q[t]=base);
+  shuffle(topics.slice(),rng).forEach(t=>{if(rem>0){q[t]++;rem--}});
+  return q;
+}
+const STATS={rounds:0,attempts:0,fallback:0};
+let CMAP={list:null,map:null};
+function buildUntimedQueue(items,n,rng){
+  rng=rng||Math.random;n=n==null?UNTIMED_N:n;
+  const goal=Math.min(n,items.length); if(!goal)return [];
+  if(CMAP.list!==items){CMAP.list=items;CMAP.map=clashMap(items)}
+  const M=CMAP.map;
+  const free=(it,chosen)=>chosen.every(x=>!M[it.id][x.id]);
+  const topics=[]; items.forEach(it=>{if(!topics.includes(it.c))topics.push(it.c)});
+  for(let attempt=0;attempt<400;attempt++){
+    const quota=topicQuota(goal,topics,rng),used={},out=[],cand=wshuffle(items,rng); STATS.attempts++;
+    topics.forEach(t=>used[t]=0);
+    for(const it of cand){ if(out.length>=goal)break; if(used[it.c]>=quota[it.c])continue; if(free(it,out)){out.push(it);used[it.c]++} }
+    if(out.length<goal){ for(const it of cand){ if(out.length>=goal)break; if(!out.includes(it)&&free(it,out)) out.push(it); } }
+    if(out.length===goal){STATS.rounds++;return shuffle(out,rng)}
+  }
+  STATS.fallback++;
+  const res=[],rest=[];
+  shuffle(items,rng).forEach(it=>{if(res.length<goal&&free(it,res))res.push(it);else rest.push(it)});
+  while(res.length<goal&&rest.length)res.push(rest.shift());
+  return res;
+}
+
+
 const G={
 name:[
 ()=>{const v=rnd(VEH);return{q:"¿Cómo se llama este medio de transporte?",sen:"",pic:drawVeh(v,false),o:uniq([v.k,...shuf(VEH.filter(x=>x.k!==v.k).map(x=>x.k))],3),e:`Es <b>${v.art} ${v.k}</b>.`}},
@@ -175,9 +371,11 @@ plu:[
 ]
 };
 
-$("best").textContent=localStorage.getItem(BK)||0;
+const POOL=buildPool();
+function drawBestU(){const b=getUntimedBest({getItem:k=>{try{return localStorage.getItem(k)}catch(e){return null}}});$("bestU").innerHTML=b?'🧩 Mejor sin tiempo: <b>'+b+'</b> de '+UNTIMED_N:'🧩 Aún no tienes mejor marca en el Desafío sin tiempo.';}
+$("best").textContent=localStorage.getItem(BK)||0;drawBestU();
 function show(id){["home","study","play","sum"].forEach(x=>$(x).classList.toggle("hid",x!==id))}
-function home(){stop();drawCk();$("best").textContent=localStorage.getItem(BK)||0;document.querySelectorAll(".nm").forEach(e=>e.textContent=NM());show("home")}
+function home(){stop();untimed=false;drawCk();$("best").textContent=localStorage.getItem(BK)||0;drawBestU();document.querySelectorAll(".nm").forEach(e=>e.textContent=NM());show("home")}
 let fcT="name",fcI=0,fcF=false;
 function showStudy(){$("stTabs").innerHTML=Object.keys(TN).map(k=>`<button class="btn ${k==fcT?'g':'gray'}" onclick="fcT='${k}';fcI=0;showStudy()">${TN[k]}</button>`).join("");fcF=false;drawFc();show("study")}
 function drawFc(){const c=CARDS[fcT][fcI];$("fc").innerHTML=fcF?`<div>${c[1]}</div>`:`<b>${c[0]}</b>`;$("stTitle").textContent=`📖 ${TN[fcT]} (${fcI+1}/${CARDS[fcT].length})`}
@@ -186,10 +384,17 @@ function moveFc(d){const n=CARDS[fcT].length;fcI=(fcI+d+n)%n;fcF=false;drawFc()}
 function stop(){if(timer){clearInterval(timer);timer=null}}
 const $sel=()=>{const s=[...document.querySelectorAll("#topics input:checked")].map(i=>i.value);return s.length?s:Object.keys(TN)};
 let topics=[],cur=null,score=0,streak=0,done=0,missedL=[],answered=false,chal=false,timer=null,left=0,lastT="",repeatQ=[];
-function begin(t,isChal){topics=t;score=0;streak=0;done=0;missedL=[];chal=isChal;$("sc").textContent=0;$("st").textContent=0;show("play");stop();
+let untimed=false,uQueue=[],uGoal=0,uIdx=0,errors=0,lastFb=null,finished=true;
+function progress(){$("cnt").textContent=untimed?'📋 Pregunta '+Math.max(1,Math.min(uIdx,uGoal))+' / '+uGoal:'Preguntas: '+done}
+function begin(t,isChal,isUntimed,forcedPool){topics=t;score=0;streak=0;done=0;errors=0;missedL=[];finished=false;lastFb=null;untimed=!!isUntimed;chal=!!isChal&&!untimed;
+if(untimed){uQueue=buildUntimedQueue(forcedPool||POOL,UNTIMED_N);uGoal=uQueue.length;uIdx=0}else{uQueue=[];uGoal=0;uIdx=0}
+$("sc").textContent=0;$("st").textContent=0;$("er").textContent=0;show("play");stop();
+$("erBox").classList.toggle("hid",!untimed);$("scLab").textContent=untimed?'Aciertos: ':'';
+$("modeU").classList.toggle("hid",!untimed);
 if(chal){left=60;$("tm").classList.remove("hid");$("tm").textContent="⏱️ 60";timer=setInterval(()=>{left--;$("tm").textContent="⏱️ "+left;if(left<=0)finish()},1000)}else $("tm").classList.add("hid");next()}
 function startPractice(){repeatQ=[];begin($sel(),false)}
 function startChallenge(){repeatQ=[];chalT=$sel();begin(chalT,true)}
+function startUntimed(){repeatQ=[];begin(Object.keys(TN),false,true)}
 function repeatErrors(){repeatQ=missedL.slice();begin(Object.keys(TN),false)}
 function gen(){
   if(repeatQ.length)return repeatQ.shift();
@@ -204,7 +409,7 @@ function gen(){
   const v=rnd(VEH);return{c:"name",q:"¿Artículo?",sen:v.k,o:[v.art,"die","das"].filter((x,i,a)=>a.indexOf(x)===i).slice(0,3),right:v.art,e:v.art+" "+v.k};
 }
 let lock=0;function goNext(){if(Date.now()-lock<400)return;lock=Date.now();next()}
-function next(){cur=gen();lastT=(cur.sen||"")+cur.q;answered=false;$("tg").textContent=TN[cur.c];$("qt").textContent=cur.q;$("sen").innerHTML=cur.sen||"";$("sen").classList.toggle("hid",!cur.sen);$("cnt").textContent="Preguntas: "+done;
+function next(){if(untimed){if(uIdx>=uGoal){finish();return}cur=uQueue[uIdx++]}else cur=gen();lastT=(cur.sen||"")+cur.q;answered=false;$("tg").textContent=TN[cur.c];$("qt").textContent=cur.q;$("sen").innerHTML=cur.sen||"";$("sen").classList.toggle("hid",!cur.sen);progress();
 if(cur.pic){$("pic").innerHTML=cur.pic;$("pic").classList.remove("hid")}else{$("pic").innerHTML="";$("pic").classList.add("hid")}
 $("opts").innerHTML="";$("msg").textContent="";$("exp").classList.add("hid");$("nx").classList.add("hid");
 shuf(cur.o.slice()).forEach(o=>{const b=document.createElement("button");b.className="btn opt";b.textContent=o;b.onclick=()=>answer(b,o);$("opts").appendChild(b)})}
@@ -212,18 +417,34 @@ const GOOD=["¡Muy bien! 🎉","¡Excelente! ⭐","¡Correcto! 👏","¡Eres un 
 function answer(b,o){if(answered)return;answered=true;done++;const ok=o===cur.right;
 [...$("opts").children].forEach(x=>{if(x.textContent===cur.right)x.classList.add("ok")});
 if(ok){score++;streak++;$("msg").textContent=rnd(GOOD)+(streak>=3?` ¡Racha de ${streak}! 🔥`:"")}
-else{if(b)b.classList.add("bad");streak=0;missedL.push(cur);$("msg").textContent="¡Casi! Mira la respuesta correcta 💡"}
-$("sc").textContent=score;$("st").textContent=streak;$("cnt").textContent="Preguntas: "+done;
+else{if(b)b.classList.add("bad");streak=0;errors++;missedL.push(cur);$("msg").textContent="¡Casi! Mira la respuesta correcta 💡"}
+$("sc").textContent=score;$("st").textContent=streak;$("er").textContent=errors;progress();
+if(untimed&&done>=uGoal){lastFb={ok:ok,q:cur,n:done};finish();return}
 if(chal){setTimeout(()=>{if(chal&&left>0)next()},ok?600:1800);return}
 $("exp").innerHTML="ℹ️ "+cur.e;$("exp").classList.remove("hid");$("nx").classList.remove("hid")}
-function finish(){stop();const wasChal=chal;chal=false;let t="¡Buen trabajo, "+NM()+"! 🌟";
+function finish(){if(finished)return;finished=true;stop();const wasChal=chal;chal=false;const wasU=untimed;untimed=false;let t="¡Buen trabajo, "+NM()+"! 🌟";
+$("again").classList.toggle("hid",!wasU);$("sumLast").classList.add("hid");$("sumT").className="";
+if(wasU)return finishUntimed();
 if(wasChal){const best=+(localStorage.getItem(BK)||0);if(score>best){localStorage.setItem(BK,score);t="🏆 ¡Nuevo récord: "+score+"!"}}
 if(wasChal&&score>=13&&done===score){const c=getCk();chalT.forEach(x=>{if(!c.includes(x))c.push(x)});localStorage.setItem(CK,JSON.stringify(c));drawCk();t="✅ ¡Tema superado! "+score+" sin errores. ¡Bravo, "+NM()+"!"}
-$("sumT").textContent=t;$("sumP").textContent=`Respondiste bien ${score} de ${done} preguntas.`;
-$("sumL").innerHTML=missedL.length?"<h3>Para repasar:</h3><ul>"+missedL.map(q=>`<li><b>${q.q}</b> ${q.sen||""}<br>✔️ ${q.right} — ${q.e}</li>`).join("")+"</ul>":"<p>¡No tuviste errores! 🎉</p>";
+$("sumT").textContent=t;$("sumP").textContent="Respondiste bien "+score+" de "+done+" preguntas."+(wasChal&&!(score>=13&&done===score)?" Para la marca verde: 13 o más y sin errores.":"");
+$("sumL").innerHTML=missedL.length?"<h3>Para repasar:</h3><ul>"+missedL.map(q=>`<li><b>${q.q}</b> ${q.sen||""}<br>✔️ ${q.right} — ${q.e}</li>`).join("")+"</ul>":(done?"<p>¡No tuviste errores! 🎉</p>":"");
+$("rep").classList.toggle("hid",!missedL.length);show("sum")}
+function finishUntimed(){const completed=done>=uGoal&&uGoal>0;const st={getItem:k=>{try{return localStorage.getItem(k)}catch(e){return null}},setItem:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};const res=applyUntimed(st,score,uGoal,completed);
+$("sumT").className="neutral";
+$("sumT").textContent=completed?"🏁 ¡Terminaste, "+NM()+"!":"🏁 Saliste en la pregunta "+Math.max(1,Math.min(uIdx,uGoal))+" de "+uGoal+".";
+let p=(completed?"":"Contestaste "+done+" de "+uGoal+" preguntas. ")+"Aciertos: "+score+" · Errores: "+errors+".";
+if(res.record)p+=" 🏆 ¡Nueva mejor marca sin tiempo!";
+else if(!completed)p+=" La mejor marca sin tiempo solo cuenta si contestas las "+uGoal+".";
+$("sumP").textContent=p+" El Desafío sin tiempo no cambia el récord ni la marca verde.";
+const L=$("sumLast");
+if(completed&&lastFb){L.className="lastfb "+(lastFb.ok?"ok":"bad");L.innerHTML=(lastFb.ok?"✅ Pregunta "+lastFb.n+": ¡Bien!":"❌ Pregunta "+lastFb.n+": ✔️ <span class=\"ans\">"+lastFb.q.right+"</span>")+"<br><span class=\"lx\">ℹ️ "+lastFb.q.e+"</span>";}
+else L.className="lastfb hid";
+$("sumL").innerHTML=missedL.length?"<h3>Para repasar:</h3><ul>"+missedL.map(q=>`<li><b>${q.q}</b> ${q.sen||""}<br>✔️ ${q.right} — ${q.e}</li>`).join("")+"</ul>":(done?"<p>¡No tuviste errores! 🎉</p>":"");
 $("rep").classList.toggle("hid",!missedL.length);show("sum")}
 drawCk();
-window.__TEST__=()=>({cur,score,done,chal,missedL,finish,getCk,CK,BK,topics:()=>topics,setScore:(s,d)=>{score=s;done=d;$("sc").textContent=s;$("cnt").textContent="Preguntas: "+d},forceChal:(t)=>{chal=true;chalT=t||Object.keys(TN)}});
+var TEST=false;try{const tv=new URLSearchParams(location.search).getAll("test");TEST=tv.length===1&&tv[0]==="1"}catch(e){TEST=false}
+if(TEST)window.__TEST__=()=>({cur,score,done,errors,chal,untimed,finished,left,uQueue:uQueue.slice(),uGoal,uIdx,missedL,finish,getCk,CK,BK,BK_UNTIMED,UNTIMED_N,POOL,topics:()=>topics,setScore:(s,d)=>{score=s;done=d;$("sc").textContent=s},forceChal:(t)=>{chal=true;untimed=false;finished=false;chalT=t||Object.keys(TN)},startUntimed:(pool)=>{repeatQ=[];begin(Object.keys(TN),false,true,pool)}});
 </script>
 <div id="nmBox" style="display:none;position:fixed;inset:0;background:rgba(31,42,68,.55);z-index:99;align-items:center;justify-content:center;padding:16px">
 <form id="nmForm" style="background:#fff;border-radius:20px;padding:24px;max-width:420px;width:100%;text-align:center;font-family:inherit">
@@ -237,15 +458,17 @@ window.__TEST__=()=>({cur,score,done,chal,missedL,finish,getCk,CK,BK,topics:()=>
 (function(){
 const K="sociales_nombre";
 function clean(s){return (s||"").replace(/[<>"]/g,"").trim().slice(0,20)}
-try{const q=clean(new URLSearchParams(location.search).get("nombre"));if(q)localStorage.setItem(K,q)}catch(e){}
+try{const u=new URL(location.href),q=clean(u.searchParams.get("nombre"));if(q)localStorage.setItem(K,q);
+if(u.searchParams.has("nombre")){u.searchParams.delete("nombre");history.replaceState(history.state,"",u.pathname+(u.searchParams.toString()?"?"+u.searchParams.toString():"")+u.hash)}}catch(e){}
 window.NM=function(){try{return clean(localStorage.getItem(K))||"amiguito"}catch(e){return"amiguito"}};
 function apply(){document.querySelectorAll(".nm").forEach(e=>e.textContent=NM());
-const n=(function(){try{return clean(localStorage.getItem(K))}catch(e){return""}})();
-document.querySelectorAll("a[data-app]").forEach(a=>{a.href=a.dataset.app+(n?"?nombre="+encodeURIComponent(n):"")})}
+document.querySelectorAll("a[data-app]").forEach(a=>{a.href=a.dataset.app})}
 window.cambiarNombre=function(){const b=document.getElementById("nmBox"),i=document.getElementById("nmIn");i.value=NM()=="amiguito"?"":NM();b.style.display="flex";i.focus()};
 document.getElementById("nmForm").onsubmit=function(ev){ev.preventDefault();const v=clean(document.getElementById("nmIn").value);if(!v){document.getElementById("nmIn").focus();return}
 try{localStorage.setItem(K,v)}catch(e){}document.getElementById("nmBox").style.display="none";apply()};
 apply();
+/* v1.1.0: primera visita sin apodo guardado → se pregunta una vez por sesión (no con ?test=1) */
+try{if(NM()=="amiguito"&&!sessionStorage.getItem("verkehr_pregunto")&&!/[?&]test=1(&|$)/.test(location.search)){sessionStorage.setItem("verkehr_pregunto","1");cambiarNombre()}}catch(e){}
 })();
 </script>
 </body></html>
