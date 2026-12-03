@@ -75,7 +75,7 @@ a.back{color:#2b8de2;font-weight:700;text-decoration:none}
 <button class="btn p hid" id="again" onclick="startUntimed()">🔁 Otra vez sin tiempo</button>
 <button class="btn o hid" id="rep" onclick="repeatErrors()">🔁 Repasar errores</button>
 <button class="btn" onclick="home()">🏠 Inicio</button></div>
-<p class="hint">v1.1.1 · Solo práctica · <a class="back" href="https://korckyjals-grok-bot.github.io/aleman/" data-app="https://korckyjals-grok-bot.github.io/aleman/" title="Volver a todas las apps de alemán" aria-label="Volver a todas las apps de alemán">⬅️ Alemán</a></p>
+<p class="hint">v1.1.2 · Solo práctica · <a class="back" href="https://korckyjals-grok-bot.github.io/aleman/" data-app="https://korckyjals-grok-bot.github.io/aleman/" title="Volver a todas las apps de alemán" aria-label="Volver a todas las apps de alemán">⬅️ Alemán</a></p>
 </div>
 <script>
 /* Inline SVG icons — no visible name labels that leak the answer */
@@ -141,6 +141,12 @@ const $=id=>document.getElementById(id);
 function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function rnd(a){return a[Math.floor(Math.random()*a.length)]}
 function uniq(opts,need){const u=[];for(const o of opts){if(o!=null&&!u.includes(o))u.push(o);if(u.length>=need)break}return u}
+function lenOf(s){return [...String(s)].length}
+function closeOpts(right,bank,need){
+  const others=bank.filter(x=>x!=null&&x!==right);
+  others.sort((a,b)=>Math.abs(lenOf(a)-lenOf(right))-Math.abs(lenOf(b)-lenOf(right))||lenOf(a)-lenOf(b)||String(a).localeCompare(String(b)));
+  return uniq([right,...others],need);
+}
 
 /* prototype: pool + clash + queue for Verkehrsmittel untimed */
 const BK_UNTIMED="verkehr_best_untimed",UNTIMED_N=10;
@@ -170,13 +176,13 @@ function buildPool(){
   const add=it=>{items.push(it);return it};
   VEH.forEach(v=>{
     add({id:"name-pic-"+v.k,c:"name",nouns:[v.k],picv:v.k,q:"¿Cómo se llama este medio de transporte?",sen:"",pic:drawVeh(v,false),
-      o:uniq([v.k,...restKeys(v.k)],3),right:v.k,e:`Es <b>${v.art} ${v.k}</b>.`});
+      o:closeOpts(v.k,VEH.map(x=>x.k),3),right:v.k,e:`Es <b>${v.art} ${v.k}</b>.`});
     add({id:"art-"+v.k,c:"name",nouns:[v.k],picv:v.k,q:"¿Qué artículo lleva?",sen:v.k,pic:drawVeh(v,false),
       o:uniq([v.art,...["der","die","das"].filter(a=>a!==v.art)],3),right:v.art,e:`<b>${v.art} ${v.k}</b>.`});
     add({id:"which-art-"+v.k,c:"name",nouns:[v.k],q:`¿Cuál es «${v.art} …»?`,sen:"",
-      o:uniq([v.k,...VEH.filter(x=>x.art!==v.art).map(x=>x.k)],3),right:v.k,e:`${v.art} <b>${v.k}</b>.`});
+      o:closeOpts(v.k,VEH.filter(x=>x.art!==v.art).map(x=>x.k),3),right:v.k,e:`${v.art} <b>${v.k}</b>.`});
     add({id:"artname-"+v.k,c:"name",nouns:[v.k],picv:v.k,q:"Elige el nombre con artículo correcto:",sen:"",pic:drawVeh(v,false),
-      o:uniq([`${v.art} ${v.k}`,...VEH.filter(x=>x.k!==v.k).slice(0,2).map(x=>`${x.art} ${x.k}`)],3),right:`${v.art} ${v.k}`,e:`Correcto: <b>${v.art} ${v.k}</b>.`});
+      o:closeOpts(`${v.art} ${v.k}`,VEH.map(x=>`${x.art} ${x.k}`),3),right:`${v.art} ${v.k}`,e:`Correcto: <b>${v.art} ${v.k}</b>.`});
   });
   [["LKW","Bus","Caja de carga = LKW; ventanas de pasajeros = Bus."],
    ["Zug","Straßenbahn","Locomotora = Zug; pantógrafo/cable = Straßenbahn."],
@@ -188,22 +194,23 @@ function buildPool(){
   });
   VEH.filter(x=>x.hasColor).forEach(v=>{
     add({id:"col-of-"+v.k,c:"col",nouns:[v.k],picv:v.k,color:v.color,q:"En la hoja de colores, ¿de qué color está pintado?",sen:"Mira la escena (solo colores de la hoja).",pic:drawVeh(v,true),
-      o:uniq([v.color,...VEH.filter(x=>x.hasColor&&x.color!==v.color).map(x=>x.color)],3),right:v.color,e:`Según la hoja: <b>${v.art} ${v.k}</b> ist <b>${v.color}</b>.`});
+      o:closeOpts(v.color,VEH.filter(x=>x.hasColor).map(x=>x.color),3),right:v.color,e:`Según la hoja: <b>${v.art} ${v.k}</b> ist <b>${v.color}</b>.`});
     add({id:"which-col-"+v.k,c:"col",nouns:[v.k],color:v.color,q:`¿Qué vehículo es «${v.color}» en la hoja?`,sen:"",
-      o:uniq([v.k,...VEH.filter(x=>x.hasColor&&x.k!==v.k).map(x=>x.k)],3),right:v.k,e:`${v.art} ${v.k} ist <b>${v.color}</b>.`});
+      o:closeOpts(v.k,VEH.filter(x=>x.hasColor).map(x=>x.k),3),right:v.k,e:`${v.art} ${v.k} ist <b>${v.color}</b>.`});
     const artDem=demArt(v);
     add({id:"complete-col-"+v.k,c:"col",nouns:[v.k],picv:v.k,color:v.color,q:"Completa como en la hoja:",sen:`Das ist ${v.ein} ${v.k}. ${artDem} ${v.k} ist _____.`,pic:drawVeh(v,true),
-      o:uniq([v.color,...["rot","gelb","orange","grün","blau","lila"].filter(c=>c!==v.color)],3),right:v.color,e:`${artDem} ${v.k} ist <b>${v.color}</b>.`});
+      o:closeOpts(v.color,["rot","gelb","orange","grün","blau","lila"],3),right:v.color,e:`${artDem} ${v.k} ist <b>${v.color}</b>.`});
     const ok=`${artDem} ${v.k} ist ${v.color}.`;
-    const wrongC=VEH.find(x=>x.hasColor&&x.color!==v.color).color;
+    const wrongCs=closeOpts(v.color,VEH.filter(x=>x.hasColor).map(x=>x.color),3).filter(c=>c!==v.color);
     add({id:"phrase-col-"+v.k,c:"col",nouns:[v.k],picv:v.k,color:v.color,q:"¿Cuál frase coincide con la hoja?",sen:"",pic:drawVeh(v,true),
-      o:uniq([ok,`${artDem} ${v.k} ist ${wrongC}.`,`${artDem} ${v.k} ist schwarz.`],3),right:ok,e:`En la hoja: <b>${ok}</b>`});
+      o:uniq([ok,...wrongCs.map(c=>`${artDem} ${v.k} ist ${c}.`)],3),right:ok,e:`En la hoja: <b>${ok}</b>`});
   });
   VEH.forEach(v=>{
     const ja=`Ja, das ist ${v.ein} ${v.k}`;
     const nein=`Nein, das ist ${v.kein} ${v.k}`;
+    const neinWrong=`Nein, das ist ${v.art==="die"?"kein":"keine"} ${v.k}`;
     add({id:"istein-yes-"+v.k,c:"ein",nouns:[v.k],picv:v.k,q:`Ist das ${v.ein} ${v.k}?`,sen:"",pic:drawVeh(v,false),
-      o:[ja,nein],right:ja,e:`Sí: <b>${ja}.</b>`});
+      o:[ja,nein,neinWrong],right:ja,e:`Sí: <b>${ja}.</b>`});
     const wrong=VEH.find(x=>x.k!==v.k);
     add({id:"istein-no-"+v.k,c:"ein",nouns:[v.k,wrong.k],picv:v.k,q:`Ist das ${wrong.ein} ${wrong.k}?`,sen:"",pic:drawVeh(v,false),
       o:[`Nein, das ist ${wrong.kein} ${wrong.k}`,`Ja, das ist ${wrong.ein} ${wrong.k}`,`Nein, das ist ${wrong.art==="die"?"kein":"keine"} ${wrong.k}`],
@@ -228,7 +235,7 @@ function buildPool(){
   add({id:"sgpl-zug",c:"plu",nouns:["Zug"],q:"¿Singular o plural?",sen:"Das ist ein Zug.",o:["Singular","Plural"],right:"Singular",e:"<b>Das ist</b> ein Zug = singular."});
   VEH.forEach(v=>{
     add({id:"pl-"+v.k,c:"plu",nouns:[v.k],q:"¿Cuál es el plural?",sen:v.art+" "+v.k,
-      o:uniq([v.pl,...VEH.filter(x=>x.k!==v.k).map(x=>x.pl)],3),right:v.pl,e:`${v.art} ${v.k} → <b>die ${v.pl}</b>.`});
+      o:closeOpts(v.pl,VEH.map(x=>x.pl),3),right:v.pl,e:`${v.art} ${v.k} → <b>die ${v.pl}</b>.`});
     add({id:"plsatz-"+v.k,c:"plu",nouns:[v.k],q:"Elige la frase plural correcta:",sen:"",
       o:[`Das sind ${v.pl}.`,`Das ist ${v.ein} ${v.pl}.`,`Das sind ${v.kein} ${v.k}.`],right:`Das sind ${v.pl}.`,e:`Plural: <b>Das sind ${v.pl}.</b>`});
   });
@@ -279,6 +286,7 @@ function needsOf(it){
   if(i.indexOf("kein-form-")===0) return new Set(["ein|"+n[0]+"|"+vm[n[0]].kein]);
   if((i.indexOf("pl-")===0||i.indexOf("plsatz-")===0)&&vm[n[0]]&&i!=="pl-shoes"&&i!=="pl-complete-fahrrader") return new Set(["pl|"+n[0]]);
   if(i==="pl-complete-fahrrader") return new Set(["pl|Fahrrad"]);
+  if(i==="pl-shoes"||i==="keine-pl") return new Set(["phrase|Nein, das sind keine Autos"]);
   return new Set();
 }
 function reveals(a,b){
@@ -288,9 +296,45 @@ function reveals(a,b){
   for(const f of nb) if(FA.has(f)) return f;
   return false;
 }
+const CLOSED_WORDS=new Set(["der","die","das","dem","den","des","ein","eine","einen","kein","keine","keinen","plural","singular","ja","nein"]);
+function leakKeys(it){
+  const keys=[],r=String(it.right||"");
+  if(r&&norm(r).trim().split(" ").filter(Boolean).length>=3) keys.push(r);
+  if(it.sen&&String(it.sen).indexOf("_____")>=0){
+    const f=filled(it);
+    if(norm(f).trim().split(" ").filter(Boolean).length>=3) keys.push(f);
+  }
+  return keys;
+}
+function visibleNorm(it){return norm([it.q,it.sen||"",it.right,filled(it),strip(it.e)].concat(it.o||[]).join(" | "))}
+function literalLeak(a,b){
+  if(a===b)return false;
+  const t=visibleNorm(a);
+  for(const k of leakKeys(b)) if(hasW(t,k)) return k;
+  return false;
+}
+const LOOKALIKE={LKW:"Bus",Zug:"Straßenbahn",Roller:"Fahrrad"};
+function mentionsVeh(it,k){
+  if(!k)return false;
+  if(it.picv===k)return true;
+  if((it.nouns||[]).includes(k))return true;
+  if(hasW(strictText(it),k))return true;
+  return false;
+}
+function lookalikeClash(a,b){
+  for(const [x,y] of Object.entries(LOOKALIKE)){
+    const id="dist-"+x;
+    if(a.id===id&&b.id!==id&&mentionsVeh(b,y))return true;
+    if(b.id===id&&a.id!==id&&mentionsVeh(a,y))return true;
+  }
+  return false;
+}
 function clash(a,b){
   if(a===b||a.id===b.id)return true;
-  return !!(reveals(a,b)||reveals(b,a));
+  if(reveals(a,b)||reveals(b,a))return true;
+  if(literalLeak(a,b)||literalLeak(b,a))return true;
+  if(lookalikeClash(a,b))return true;
+  return false;
 }
 function clashMap(items){
   const m={}; items.forEach(x=>m[x.id]={});
@@ -298,7 +342,7 @@ function clashMap(items){
   return m;
 }
 function shuffle(a,rng){rng=rng||Math.random;a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let UW={"name-pic-Auto":3.602,"art-Auto":1.661,"which-art-Auto":3.571,"artname-Auto":3.603,"name-pic-Roller":2.079,"art-Roller":1.715,"which-art-Roller":2.127,"artname-Roller":1.971,"name-pic-Schiff":1.744,"art-Schiff":1.57,"which-art-Schiff":1.896,"artname-Schiff":1.799,"name-pic-LKW":1.791,"art-LKW":1.764,"which-art-LKW":1.835,"artname-LKW":1.866,"name-pic-Fahrrad":1.946,"art-Fahrrad":1.568,"which-art-Fahrrad":1.999,"artname-Fahrrad":1.905,"name-pic-Flugzeug":1.964,"art-Flugzeug":1.732,"which-art-Flugzeug":1.956,"artname-Flugzeug":1.784,"name-pic-Bus":1.634,"art-Bus":1.317,"which-art-Bus":1.563,"artname-Bus":1.584,"name-pic-Straßenbahn":1.546,"art-Straßenbahn":1.366,"which-art-Straßenbahn":1.726,"artname-Straßenbahn":1.517,"name-pic-Zug":1.695,"art-Zug":1.552,"which-art-Zug":1.761,"artname-Zug":1.861,"dist-LKW":2.096,"dist-Zug":1.94,"dist-Roller":2.382,"col-of-Auto":0.358,"which-col-Auto":1.817,"complete-col-Auto":0.434,"phrase-col-Auto":0.37,"col-of-Roller":0.398,"which-col-Roller":0.803,"complete-col-Roller":0.48,"phrase-col-Roller":0.392,"col-of-Schiff":0.353,"which-col-Schiff":0.606,"complete-col-Schiff":0.404,"phrase-col-Schiff":0.344,"col-of-LKW":0.408,"which-col-LKW":0.65,"complete-col-LKW":0.5,"phrase-col-LKW":0.399,"col-of-Fahrrad":0.335,"which-col-Fahrrad":0.709,"complete-col-Fahrrad":0.405,"phrase-col-Fahrrad":0.337,"col-of-Flugzeug":0.41,"which-col-Flugzeug":0.66,"complete-col-Flugzeug":0.508,"phrase-col-Flugzeug":0.389,"istein-yes-Auto":2.809,"istein-no-Auto":2.255,"ein-form-Auto":2.95,"kein-form-Auto":2.586,"istein-yes-Roller":1.809,"istein-no-Roller":3.416,"ein-form-Roller":1.75,"kein-form-Roller":1.598,"istein-yes-Schiff":1.669,"istein-no-Schiff":3.376,"ein-form-Schiff":1.621,"kein-form-Schiff":1.519,"istein-yes-LKW":1.595,"istein-no-LKW":3.525,"ein-form-LKW":1.604,"kein-form-LKW":1.567,"istein-yes-Fahrrad":1.501,"istein-no-Fahrrad":3.613,"ein-form-Fahrrad":1.623,"kein-form-Fahrrad":1.577,"istein-yes-Flugzeug":1.562,"istein-no-Flugzeug":3.457,"ein-form-Flugzeug":1.735,"kein-form-Flugzeug":1.472,"istein-yes-Bus":1.494,"istein-no-Bus":3.567,"ein-form-Bus":1.461,"kein-form-Bus":1.449,"istein-yes-Straßenbahn":1.596,"istein-no-Straßenbahn":3.241,"ein-form-Straßenbahn":1.524,"kein-form-Straßenbahn":1.367,"istein-yes-Zug":1.596,"istein-no-Zug":3.664,"ein-form-Zug":1.659,"kein-form-Zug":1.562,"eine-Straßenbahn":1.447,"ws-Zug":2.266,"ws-Auto":4.174,"ws-Flugzeug":2.424,"sgpl-fahrrader":0.382,"sgpl-zug":0.539,"pl-Auto":0.537,"plsatz-Auto":0.36,"pl-Roller":0.516,"plsatz-Roller":0.443,"pl-Schiff":0.451,"plsatz-Schiff":0.332,"pl-LKW":0.511,"plsatz-LKW":0.35,"pl-Fahrrad":0.529,"plsatz-Fahrrad":0.375,"pl-Flugzeug":0.474,"plsatz-Flugzeug":0.328,"pl-Bus":0.405,"plsatz-Bus":0.329,"pl-Straßenbahn":0.406,"plsatz-Straßenbahn":0.33,"pl-Zug":0.482,"plsatz-Zug":0.331,"pl-complete-fahrrader":0.555,"pl-shoes":0.352,"keine-pl":0.36};
+let UW={"name-pic-Auto":4.5,"art-Auto":2.034,"which-art-Auto":4.5,"artname-Auto":4.5,"name-pic-Roller":2.558,"art-Roller":2.103,"which-art-Roller":2.539,"artname-Roller":2.468,"name-pic-Schiff":2.327,"art-Schiff":1.909,"which-art-Schiff":2.241,"artname-Schiff":2.114,"name-pic-LKW":2.258,"art-LKW":2.119,"which-art-LKW":2.225,"artname-LKW":2.253,"name-pic-Fahrrad":2.469,"art-Fahrrad":1.891,"which-art-Fahrrad":2.396,"artname-Fahrrad":2.405,"name-pic-Flugzeug":2.337,"art-Flugzeug":2.089,"which-art-Flugzeug":2.331,"artname-Flugzeug":2.3,"name-pic-Bus":2.082,"art-Bus":1.76,"which-art-Bus":2.097,"artname-Bus":2.088,"name-pic-Straßenbahn":1.984,"art-Straßenbahn":1.792,"which-art-Straßenbahn":2.1,"artname-Straßenbahn":2.081,"name-pic-Zug":2.239,"art-Zug":1.868,"which-art-Zug":2.118,"artname-Zug":2.261,"dist-LKW":3.011,"dist-Zug":2.85,"dist-Roller":3.573,"col-of-Auto":0.252,"which-col-Auto":2.288,"complete-col-Auto":0.315,"phrase-col-Auto":0.255,"col-of-Roller":0.285,"which-col-Roller":0.625,"complete-col-Roller":0.351,"phrase-col-Roller":0.277,"col-of-Schiff":0.243,"which-col-Schiff":0.453,"complete-col-Schiff":0.292,"phrase-col-Schiff":0.232,"col-of-LKW":0.285,"which-col-LKW":0.502,"complete-col-LKW":0.374,"phrase-col-LKW":0.278,"col-of-Fahrrad":0.254,"which-col-Fahrrad":0.573,"complete-col-Fahrrad":0.334,"phrase-col-Fahrrad":0.251,"col-of-Flugzeug":0.284,"which-col-Flugzeug":0.506,"complete-col-Flugzeug":0.39,"phrase-col-Flugzeug":0.284,"istein-yes-Auto":4.058,"istein-no-Auto":2.835,"ein-form-Auto":4.078,"kein-form-Auto":3.769,"istein-yes-Roller":2.164,"istein-no-Roller":4.5,"ein-form-Roller":2.111,"kein-form-Roller":2.016,"istein-yes-Schiff":1.99,"istein-no-Schiff":4.5,"ein-form-Schiff":1.925,"kein-form-Schiff":1.84,"istein-yes-LKW":1.93,"istein-no-LKW":4.5,"ein-form-LKW":2.067,"kein-form-LKW":1.843,"istein-yes-Fahrrad":1.886,"istein-no-Fahrrad":4.5,"ein-form-Fahrrad":2.084,"kein-form-Fahrrad":2.006,"istein-yes-Flugzeug":1.928,"istein-no-Flugzeug":4.5,"ein-form-Flugzeug":2.027,"kein-form-Flugzeug":1.936,"istein-yes-Bus":1.864,"istein-no-Bus":4.5,"ein-form-Bus":1.921,"kein-form-Bus":1.887,"istein-yes-Straßenbahn":1.998,"istein-no-Straßenbahn":4.5,"ein-form-Straßenbahn":1.925,"kein-form-Straßenbahn":1.776,"istein-yes-Zug":1.984,"istein-no-Zug":4.5,"ein-form-Zug":2.107,"kein-form-Zug":1.956,"eine-Straßenbahn":1.931,"ws-Zug":2.949,"ws-Auto":4.5,"ws-Flugzeug":2.722,"sgpl-fahrrader":0.267,"sgpl-zug":0.371,"pl-Auto":0.356,"plsatz-Auto":0.244,"pl-Roller":0.338,"plsatz-Roller":0.315,"pl-Schiff":0.305,"plsatz-Schiff":0.223,"pl-LKW":0.365,"plsatz-LKW":0.233,"pl-Fahrrad":0.406,"plsatz-Fahrrad":0.271,"pl-Flugzeug":0.331,"plsatz-Flugzeug":0.225,"pl-Bus":0.293,"plsatz-Bus":0.23,"pl-Straßenbahn":0.297,"plsatz-Straßenbahn":0.224,"pl-Zug":0.349,"plsatz-Zug":0.22,"pl-complete-fahrrader":0.409,"pl-shoes":0.403,"keine-pl":0.247};
 function setWeights(w){UW=w||{}}
 function wshuffle(list,rng){return list.map(it=>{const w=UW[it.id]||1;return [Math.max(1e-12,-Math.log(1-rng()))/Math.max(1e-12,w),it]}).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
 function topicQuota(n,topics,rng){
@@ -346,7 +390,7 @@ col:[
 ()=>{const v=rnd(VEH.filter(x=>x.hasColor));return{q:"En la hoja de colores, ¿de qué color está pintado?",sen:"Mira la escena (solo colores de la hoja).",pic:drawVeh(v,true),o:uniq([v.color,...shuf(VEH.filter(x=>x.hasColor&&x.color!==v.color).map(x=>x.color))],3),e:`Según la hoja: <b>${v.art} ${v.k}</b> ist <b>${v.color}</b>.`}},
 ()=>{const v=rnd(VEH.filter(x=>x.hasColor));return{q:`¿Qué vehículo es «${v.color}» en la hoja?`,sen:"",o:uniq([v.k,...shuf(VEH.filter(x=>x.hasColor&&x.k!==v.k).map(x=>x.k))],3),e:`${v.art} ${v.k} ist <b>${v.color}</b>.`}},
 ()=>{const v=rnd(VEH.filter(x=>x.hasColor));const artDem=v.art==="die"?"Die":v.art==="der"?"Der":"Das";return{q:"Completa como en la hoja:",sen:`Das ist ${v.ein} ${v.k}. ${artDem} ${v.k} ist _____.`,pic:drawVeh(v,true),o:uniq([v.color,...shuf(["rot","gelb","orange","grün","blau","lila"].filter(c=>c!==v.color))],3),e:`${artDem} ${v.k} ist <b>${v.color}</b>.`}},
-()=>{const v=rnd(VEH.filter(x=>x.hasColor));const artDem=v.art==="die"?"Die":v.art==="der"?"Der":"Das";const ok=`${artDem} ${v.k} ist ${v.color}.`;const wrongC=rnd(VEH.filter(x=>x.hasColor&&x.color!==v.color)).color;return{q:"¿Cuál frase coincide con la hoja?",sen:"",pic:drawVeh(v,true),o:uniq([ok,`${artDem} ${v.k} ist ${wrongC}.`,`${artDem} ${v.k} ist schwarz.`],3),e:`En la hoja: <b>${ok}</b>`}}
+()=>{const v=rnd(VEH.filter(x=>x.hasColor));const artDem=v.art==="die"?"Die":v.art==="der"?"Der":"Das";const ok=`${artDem} ${v.k} ist ${v.color}.`;const wrongCs=closeOpts(v.color,VEH.filter(x=>x.hasColor).map(x=>x.color),3).filter(c=>c!==v.color);return{q:"¿Cuál frase coincide con la hoja?",sen:"",pic:drawVeh(v,true),o:uniq([ok,...wrongCs.map(c=>`${artDem} ${v.k} ist ${c}.`)],3),e:`En la hoja: <b>${ok}</b>`}}
 ],
 ein:[
 ()=>{const shown=rnd(VEH);const ask=rnd(VEH);const same=shown.k===ask.k;
