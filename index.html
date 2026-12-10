@@ -77,7 +77,7 @@ a.back{color:#2b8de2;font-weight:700;text-decoration:none}
 <button class="btn p hid" id="again" onclick="startUntimed()">🔁 Otra vez sin tiempo</button>
 <button class="btn o hid" id="rep" onclick="repeatErrors()">🔁 Repasar errores</button>
 <button class="btn" onclick="home()">🏠 Inicio</button></div>
-<p class="hint">v1.1.4 · Solo práctica · <a class="back" href="https://korckyjals-grok-bot.github.io/aleman/" data-app="https://korckyjals-grok-bot.github.io/aleman/" title="Volver a todas las apps de alemán" aria-label="Volver a todas las apps de alemán">⬅️ Alemán</a></p>
+<p class="hint">v1.1.5 · Solo práctica · <a class="back" href="https://korckyjals-grok-bot.github.io/aleman/" data-app="https://korckyjals-grok-bot.github.io/aleman/" title="Volver a todas las apps de alemán" aria-label="Volver a todas las apps de alemán">⬅️ Alemán</a></p>
 </div>
 <script>
 /* Inline SVG icons — no visible name labels that leak the answer */
@@ -218,7 +218,7 @@ function buildPool(){
     const wrong=VEH.find(x=>x.k===ASK_NO[v.k]);
     add({id:"istein-no-"+v.k,c:"ein",nouns:[v.k,wrong.k],picv:v.k,q:`Ist das ${wrong.ein} ${wrong.k}?`,sen:"",pic:drawVeh(v,false),
       o:[`Nein, das ist ${wrong.kein} ${wrong.k}`,`Ja, das ist ${wrong.ein} ${wrong.k}`,`Nein, das ist ${wrong.art==="die"?"kein":"keine"} ${wrong.k}`],
-      right:`Nein, das ist ${wrong.kein} ${wrong.k}`,e:`No es ${wrong.k}. <b>Nein, das ist ${wrong.kein} ${wrong.k}.</b> (En el dibujo aparece <b>${v.art} ${v.k}</b>.)`});
+      right:`Nein, das ist ${wrong.kein} ${wrong.k}`,e:`No es ${wrong.art==="die"?"la":"el"} <b>${wrong.k}</b>. <b>Nein, das ist ${wrong.kein} ${wrong.k}.</b> (En el dibujo aparece <b>${v.art} ${v.k}</b>.)`});
     add({id:"ein-form-"+v.k,c:"ein",nouns:[v.k],q:"Elige la forma correcta de «un/una»:",sen:v.art+" "+v.k,
       o:uniq([v.ein,v.ein==="ein"?"eine":"ein","einen"],3),right:v.ein,e:`${v.art} → <b>${v.ein}</b> ${v.k}.`});
     add({id:"kein-form-"+v.k,c:"ein",nouns:[v.k],q:"Negación correcta:",sen:`Nein, das ist _____ ${v.k}.`,
@@ -420,7 +420,7 @@ function istDasGen(){
   const nein=`Nein, das ist ${ask.kein} ${ask.k}`;
   const wrongForm=`Nein, das ist ${ask.art==="die"?"kein":"keine"} ${ask.k}`;
   return{q:`Ist das ${ask.ein} ${ask.k}?`,sen:"",pic:drawVeh(shown,false),o:[ja,nein,wrongForm],right:same?ja:nein,
-    e:same?`Sí: <b>${ja}.</b>`:`No es ${ask.k}. <b>${nein}.</b> (En el dibujo aparece <b>${shown.art} ${shown.k}</b>.)`};
+    e:same?`Sí: <b>${ja}.</b>`:`No es ${ask.art==="die"?"la":"el"} <b>${ask.k}</b>. <b>${nein}.</b> (En el dibujo aparece <b>${shown.art} ${shown.k}</b>.)`};
 }
 
 const G={
@@ -448,7 +448,7 @@ ein:[
 ()=>istDasGen(),
 ()=>istDasGen(),
 ()=>{const v=rnd(VEH);return{q:"Elige la forma correcta de «un/una»:",sen:v.art+" "+v.k,o:uniq([v.ein,v.ein==="ein"?"eine":"ein","einen"],3),e:`${v.art} → <b>${v.ein}</b> ${v.k}.`}},
-()=>{const v=rnd(VEH);return{q:"Negación correcta:",sen:`Nein, das ist _____ ${v.k}.`,o:uniq([v.kein,v.kein==="kein"?"keine":"kein","keinen"],3),e:`${v.ein} → <b>${v.kein}</b> ${v.k}.`}},
+()=>{const v=rnd(VEH);return{q:"Negación correcta:",sen:`Nein, das ist _____ ${v.k}.`,o:uniq([v.kein,v.kein==="kein"?"keine":"kein","keinen"],3),e:`La negación es <b>${v.kein}</b> ${v.k}.`}},
 ()=>{/* worksheet models */
   const bank=[
   {q:"Completa:",sen:"Das ist ein _____. Das ist kein Bus.",pic:drawVeh(VEH.find(x=>x.k==="Zug"),false),o:["Zug","Bus","Auto"],e:"Das ist ein <b>Zug</b>. Das ist kein Bus."},
