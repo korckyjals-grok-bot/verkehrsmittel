@@ -77,7 +77,7 @@ a.back{color:#2b8de2;font-weight:700;text-decoration:none}
 <button class="btn p hid" id="again" onclick="startUntimed()">🔁 Otra vez sin tiempo</button>
 <button class="btn o hid" id="rep" onclick="repeatErrors()">🔁 Repasar errores</button>
 <button class="btn" onclick="home()">🏠 Inicio</button></div>
-<p class="hint">v1.1.3 · Solo práctica · <a class="back" href="https://korckyjals-grok-bot.github.io/aleman/" data-app="https://korckyjals-grok-bot.github.io/aleman/" title="Volver a todas las apps de alemán" aria-label="Volver a todas las apps de alemán">⬅️ Alemán</a></p>
+<p class="hint">v1.1.4 · Solo práctica · <a class="back" href="https://korckyjals-grok-bot.github.io/aleman/" data-app="https://korckyjals-grok-bot.github.io/aleman/" title="Volver a todas las apps de alemán" aria-label="Volver a todas las apps de alemán">⬅️ Alemán</a></p>
 </div>
 <script>
 /* Inline SVG icons — no visible name labels that leak the answer */
@@ -218,7 +218,7 @@ function buildPool(){
     const wrong=VEH.find(x=>x.k===ASK_NO[v.k]);
     add({id:"istein-no-"+v.k,c:"ein",nouns:[v.k,wrong.k],picv:v.k,q:`Ist das ${wrong.ein} ${wrong.k}?`,sen:"",pic:drawVeh(v,false),
       o:[`Nein, das ist ${wrong.kein} ${wrong.k}`,`Ja, das ist ${wrong.ein} ${wrong.k}`,`Nein, das ist ${wrong.art==="die"?"kein":"keine"} ${wrong.k}`],
-      right:`Nein, das ist ${wrong.kein} ${wrong.k}`,e:`No es ${wrong.k}. <b>Nein, das ist ${wrong.kein} ${wrong.k}.</b> (Es ${v.art} ${v.k}.)`});
+      right:`Nein, das ist ${wrong.kein} ${wrong.k}`,e:`No es ${wrong.k}. <b>Nein, das ist ${wrong.kein} ${wrong.k}.</b> (En el dibujo aparece <b>${v.art} ${v.k}</b>.)`});
     add({id:"ein-form-"+v.k,c:"ein",nouns:[v.k],q:"Elige la forma correcta de «un/una»:",sen:v.art+" "+v.k,
       o:uniq([v.ein,v.ein==="ein"?"eine":"ein","einen"],3),right:v.ein,e:`${v.art} → <b>${v.ein}</b> ${v.k}.`});
     add({id:"kein-form-"+v.k,c:"ein",nouns:[v.k],q:"Negación correcta:",sen:`Nein, das ist _____ ${v.k}.`,
@@ -411,6 +411,18 @@ function buildUntimedQueue(items,n,rng){
 }
 
 
+/* v1.1.4: generador «Ist das ein ___?» para Practicar y Desafío 60 s (tema ein/kein). */
+function istDasGen(){
+  const shown=rnd(VEH);
+  const same=Math.random()<0.5;
+  const ask=same?shown:VEH.find(x=>x.k===ASK_NO[shown.k]);
+  const ja=`Ja, das ist ${ask.ein} ${ask.k}`;
+  const nein=`Nein, das ist ${ask.kein} ${ask.k}`;
+  const wrongForm=`Nein, das ist ${ask.art==="die"?"kein":"keine"} ${ask.k}`;
+  return{q:`Ist das ${ask.ein} ${ask.k}?`,sen:"",pic:drawVeh(shown,false),o:[ja,nein,wrongForm],right:same?ja:nein,
+    e:same?`Sí: <b>${ja}.</b>`:`No es ${ask.k}. <b>${nein}.</b> (En el dibujo aparece <b>${shown.art} ${shown.k}</b>.)`};
+}
+
 const G={
 name:[
 ()=>{const v=rnd(VEH);return{q:"¿Cómo se llama este medio de transporte?",sen:"",pic:drawVeh(v,false),o:uniq([v.k,...shuf(VEH.filter(x=>x.k!==v.k).map(x=>x.k))],3),e:`Es <b>${v.art} ${v.k}</b>.`}},
@@ -429,14 +441,12 @@ col:[
 ()=>{const v=rnd(VEH.filter(x=>x.hasColor));const artDem=v.art==="die"?"Die":v.art==="der"?"Der":"Das";const ok=`${artDem} ${v.k} ist ${v.color}.`;const wrongCs=closeOpts(v.color,VEH.filter(x=>x.hasColor).map(x=>x.color),3).filter(c=>c!==v.color);return{q:"¿Cuál frase coincide con la hoja?",sen:"",pic:drawVeh(v,true),o:uniq([ok,...wrongCs.map(c=>`${artDem} ${v.k} ist ${c}.`)],3),e:`En la hoja: <b>${ok}</b>`}}
 ],
 ein:[
-()=>{const shown=rnd(VEH);const ask=rnd(VEH);const same=shown.k===ask.k;
-  const ja=`Ja, das ist ${ask.ein} ${ask.k}`;
-  const nein=`Nein, das ist ${ask.kein} ${ask.k}`;
-  return{q:`Ist das ${ask.ein} ${ask.k}?`,sen:"",pic:drawVeh(shown,false),o:same?[ja,nein]:[nein,ja],e:same?`Sí: <b>${ja}.</b>`:`No es ${ask.k}. Respuesta: <b>${nein}.</b> (Es ${shown.art} ${shown.k}.)`}},
-()=>{const v=rnd(VEH.filter(x=>x.art==="die"));
-  return{q:`Ist das eine ${v.k}?`,sen:"",pic:drawVeh(v,false),o:[`Ja, das ist eine ${v.k}`,`Nein, das ist keine ${v.k}`,`Ja, das ist ein ${v.k}`],e:`die → <b>eine</b>. Ja, das ist eine ${v.k}.`}},
-()=>{const v=rnd(VEH.filter(x=>x.art!=="die"));const wrong=VEH.find(x=>x.k!==v.k);
-  return{q:`Ist das ${v.ein} ${wrong.k}?`,sen:"",pic:drawVeh(v,false),o:[`Nein, das ist ${wrong.kein} ${wrong.k}`,`Ja, das ist ${wrong.ein} ${wrong.k}`,`Nein, das ist ${wrong.art==="die"?"kein":"keine"} ${wrong.k}`],e:`No es ${wrong.k}. <b>Nein, das ist ${wrong.kein} ${wrong.k}.</b>`}},
+/* v1.1.4 B1 (tester v1.1.3): mismo esquema que el pool sin tiempo. 50 % Ja (se pregunta por el vehículo del dibujo),
+   50 % Nein (se pregunta por el vehículo de ASK_NO, que siempre es otro). Cada sustantivo preguntado sale con Ja y con Nein ~50/50.
+   Siempre 3 opciones con la misma estructura que istein-* del pool sin tiempo. */
+()=>istDasGen(),
+()=>istDasGen(),
+()=>istDasGen(),
 ()=>{const v=rnd(VEH);return{q:"Elige la forma correcta de «un/una»:",sen:v.art+" "+v.k,o:uniq([v.ein,v.ein==="ein"?"eine":"ein","einen"],3),e:`${v.art} → <b>${v.ein}</b> ${v.k}.`}},
 ()=>{const v=rnd(VEH);return{q:"Negación correcta:",sen:`Nein, das ist _____ ${v.k}.`,o:uniq([v.kein,v.kein==="kein"?"keine":"kein","keinen"],3),e:`${v.ein} → <b>${v.kein}</b> ${v.k}.`}},
 ()=>{/* worksheet models */
