@@ -3,6 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alemán: Verkehrsmittel</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232b8de2'/%3E%3Crect x='2' y='6' width='12' height='6' rx='1.2' fill='%23fff'/%3E%3Crect x='3' y='7' width='3' height='2.2' rx='.4' fill='%2378c0ff'/%3E%3Crect x='7' y='7' width='3' height='2.2' rx='.4' fill='%2378c0ff'/%3E%3Ccircle cx='5' cy='12.2' r='1.3' fill='%231f2a44'/%3E%3Ccircle cx='11' cy='12.2' r='1.3' fill='%231f2a44'/%3E%3C/svg%3E">
+<link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232b8de2'/%3E%3Crect x='2' y='6' width='12' height='6' rx='1.2' fill='%23fff'/%3E%3Crect x='3' y='7' width='3' height='2.2' rx='.4' fill='%2378c0ff'/%3E%3Crect x='7' y='7' width='3' height='2.2' rx='.4' fill='%2378c0ff'/%3E%3Ccircle cx='5' cy='12.2' r='1.3' fill='%231f2a44'/%3E%3Ccircle cx='11' cy='12.2' r='1.3' fill='%231f2a44'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:linear-gradient(160deg,#fff6d6,#d9f2ff);color:#1f2a44;min-height:100vh}
 .wrap{max-width:760px;margin:0 auto;padding:16px}h1{text-align:center;font-size:1.85rem;margin:10px 0}h2{font-size:1.45rem;margin:8px 0}
@@ -75,7 +77,7 @@ a.back{color:#2b8de2;font-weight:700;text-decoration:none}
 <button class="btn p hid" id="again" onclick="startUntimed()">🔁 Otra vez sin tiempo</button>
 <button class="btn o hid" id="rep" onclick="repeatErrors()">🔁 Repasar errores</button>
 <button class="btn" onclick="home()">🏠 Inicio</button></div>
-<p class="hint">v1.1.2 · Solo práctica · <a class="back" href="https://korckyjals-grok-bot.github.io/aleman/" data-app="https://korckyjals-grok-bot.github.io/aleman/" title="Volver a todas las apps de alemán" aria-label="Volver a todas las apps de alemán">⬅️ Alemán</a></p>
+<p class="hint">v1.1.3 · Solo práctica · <a class="back" href="https://korckyjals-grok-bot.github.io/aleman/" data-app="https://korckyjals-grok-bot.github.io/aleman/" title="Volver a todas las apps de alemán" aria-label="Volver a todas las apps de alemán">⬅️ Alemán</a></p>
 </div>
 <script>
 /* Inline SVG icons — no visible name labels that leak the answer */
@@ -171,6 +173,8 @@ function applyUntimed(st,score,goal,completed){
 function restKeys(k){return VEH.filter(x=>x.k!==k).map(x=>x.k)}
 function demArt(v){return v.art==="die"?"Die":v.art==="der"?"Der":"Das"}
 
+/* istein-no: derangement so each asked noun has one Ja and one Nein. Look-alikes first. */
+const ASK_NO={Auto:"Schiff",Schiff:"Flugzeug",Flugzeug:"Auto",LKW:"Bus",Bus:"LKW",Zug:"Straßenbahn",Straßenbahn:"Zug",Roller:"Fahrrad",Fahrrad:"Roller"};
 function buildPool(){
   const items=[];
   const add=it=>{items.push(it);return it};
@@ -211,14 +215,14 @@ function buildPool(){
     const neinWrong=`Nein, das ist ${v.art==="die"?"kein":"keine"} ${v.k}`;
     add({id:"istein-yes-"+v.k,c:"ein",nouns:[v.k],picv:v.k,q:`Ist das ${v.ein} ${v.k}?`,sen:"",pic:drawVeh(v,false),
       o:[ja,nein,neinWrong],right:ja,e:`Sí: <b>${ja}.</b>`});
-    const wrong=VEH.find(x=>x.k!==v.k);
+    const wrong=VEH.find(x=>x.k===ASK_NO[v.k]);
     add({id:"istein-no-"+v.k,c:"ein",nouns:[v.k,wrong.k],picv:v.k,q:`Ist das ${wrong.ein} ${wrong.k}?`,sen:"",pic:drawVeh(v,false),
       o:[`Nein, das ist ${wrong.kein} ${wrong.k}`,`Ja, das ist ${wrong.ein} ${wrong.k}`,`Nein, das ist ${wrong.art==="die"?"kein":"keine"} ${wrong.k}`],
       right:`Nein, das ist ${wrong.kein} ${wrong.k}`,e:`No es ${wrong.k}. <b>Nein, das ist ${wrong.kein} ${wrong.k}.</b> (Es ${v.art} ${v.k}.)`});
     add({id:"ein-form-"+v.k,c:"ein",nouns:[v.k],q:"Elige la forma correcta de «un/una»:",sen:v.art+" "+v.k,
       o:uniq([v.ein,v.ein==="ein"?"eine":"ein","einen"],3),right:v.ein,e:`${v.art} → <b>${v.ein}</b> ${v.k}.`});
     add({id:"kein-form-"+v.k,c:"ein",nouns:[v.k],q:"Negación correcta:",sen:`Nein, das ist _____ ${v.k}.`,
-      o:uniq([v.kein,v.kein==="kein"?"keine":"kein","keinen"],3),right:v.kein,e:`${v.ein} → <b>${v.kein}</b> ${v.k}.`});
+      o:uniq([v.kein,v.kein==="kein"?"keine":"kein","keinen"],3),right:v.kein,e:`La negación es <b>${v.kein}</b> ${v.k}.`});
   });
   const str=VEH.find(x=>x.art==="die");
   add({id:"eine-"+str.k,c:"ein",nouns:[str.k],picv:str.k,q:`Ist das eine ${str.k}?`,sen:"",pic:drawVeh(str,false),
@@ -329,10 +333,42 @@ function lookalikeClash(a,b){
   }
   return false;
 }
+function formPairClash(a,b){
+  const name=(it,p)=>it.id&&String(it.id).indexOf(p)===0?String(it.id).slice(p.length):"";
+  const x=name(a,"ein-form-"),y=name(b,"kein-form-"),x2=name(b,"ein-form-"),y2=name(a,"kein-form-");
+  return !!(x&&y&&x===y)||!!(x2&&y2&&x2===y2);
+}
+/* Isolated answer word + noun in explanations/prompt (not only the adjacent «ein Auto»).
+   Skip demonstrative das/der/die unless they sit next to the noun, and skip pl=singular (Roller). */
+function answerWordOf(it){
+  const i=String(it.id||""),n=it.nouns||[],vm={}; VEH.forEach(v=>vm[v.k]=v);
+  if(i.indexOf("ein-form-")===0&&vm[n[0]]) return {noun:n[0],word:vm[n[0]].ein};
+  if(i.indexOf("kein-form-")===0&&vm[n[0]]) return {noun:n[0],word:vm[n[0]].kein};
+  if(i.indexOf("artname-")===0) return null;
+  if(i.indexOf("art-")===0&&vm[n[0]]) return {noun:n[0],word:vm[n[0]].art};
+  if(i.indexOf("istein-yes-")===0&&vm[n[0]]) return {noun:n[0],word:vm[n[0]].ein};
+  if(i.indexOf("istein-no-")===0&&vm[n[1]]) return {noun:n[1],word:vm[n[1]].kein};
+  if(i==="eine-Straßenbahn") return {noun:n[0],word:"eine"};
+  if((i.indexOf("pl-")===0||i.indexOf("plsatz-")===0)&&vm[n[0]]&&i!=="pl-shoes"&&i!=="pl-complete-fahrrader") return {noun:n[0],word:vm[n[0]].pl};
+  if(i==="pl-complete-fahrrader") return {noun:"Fahrrad",word:vm.Fahrrad.pl};
+  if(i.indexOf("col-of-")===0||i.indexOf("complete-col-")===0||i.indexOf("phrase-col-")===0) return {noun:n[0],word:it.color||(vm[n[0]]&&vm[n[0]].color)};
+  return null;
+}
+function wordNounLeak(a,b){
+  if(a===b)return false;
+  const need=answerWordOf(b); if(!need||!need.word||!need.noun)return false;
+  if(String(need.word).toLowerCase()===String(need.noun).toLowerCase())return false; /* pl-Roller */
+  const t=strictText(a);
+  if(!hasW(t,need.word)||!hasW(t,need.noun))return false;
+  if(["der","die","das"].includes(need.word)&&!hasW(t,need.word+" "+need.noun))return false; /* demonstrative */
+  return need.word+"+"+need.noun;
+}
 function clash(a,b){
   if(a===b||a.id===b.id)return true;
   if(reveals(a,b)||reveals(b,a))return true;
   if(literalLeak(a,b)||literalLeak(b,a))return true;
+  if(formPairClash(a,b))return true;
+  if(wordNounLeak(a,b)||wordNounLeak(b,a))return true;
   if(lookalikeClash(a,b))return true;
   return false;
 }
@@ -342,7 +378,7 @@ function clashMap(items){
   return m;
 }
 function shuffle(a,rng){rng=rng||Math.random;a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let UW={"name-pic-Auto":4.5,"art-Auto":2.034,"which-art-Auto":4.5,"artname-Auto":4.5,"name-pic-Roller":2.558,"art-Roller":2.103,"which-art-Roller":2.539,"artname-Roller":2.468,"name-pic-Schiff":2.327,"art-Schiff":1.909,"which-art-Schiff":2.241,"artname-Schiff":2.114,"name-pic-LKW":2.258,"art-LKW":2.119,"which-art-LKW":2.225,"artname-LKW":2.253,"name-pic-Fahrrad":2.469,"art-Fahrrad":1.891,"which-art-Fahrrad":2.396,"artname-Fahrrad":2.405,"name-pic-Flugzeug":2.337,"art-Flugzeug":2.089,"which-art-Flugzeug":2.331,"artname-Flugzeug":2.3,"name-pic-Bus":2.082,"art-Bus":1.76,"which-art-Bus":2.097,"artname-Bus":2.088,"name-pic-Straßenbahn":1.984,"art-Straßenbahn":1.792,"which-art-Straßenbahn":2.1,"artname-Straßenbahn":2.081,"name-pic-Zug":2.239,"art-Zug":1.868,"which-art-Zug":2.118,"artname-Zug":2.261,"dist-LKW":3.011,"dist-Zug":2.85,"dist-Roller":3.573,"col-of-Auto":0.252,"which-col-Auto":2.288,"complete-col-Auto":0.315,"phrase-col-Auto":0.255,"col-of-Roller":0.285,"which-col-Roller":0.625,"complete-col-Roller":0.351,"phrase-col-Roller":0.277,"col-of-Schiff":0.243,"which-col-Schiff":0.453,"complete-col-Schiff":0.292,"phrase-col-Schiff":0.232,"col-of-LKW":0.285,"which-col-LKW":0.502,"complete-col-LKW":0.374,"phrase-col-LKW":0.278,"col-of-Fahrrad":0.254,"which-col-Fahrrad":0.573,"complete-col-Fahrrad":0.334,"phrase-col-Fahrrad":0.251,"col-of-Flugzeug":0.284,"which-col-Flugzeug":0.506,"complete-col-Flugzeug":0.39,"phrase-col-Flugzeug":0.284,"istein-yes-Auto":4.058,"istein-no-Auto":2.835,"ein-form-Auto":4.078,"kein-form-Auto":3.769,"istein-yes-Roller":2.164,"istein-no-Roller":4.5,"ein-form-Roller":2.111,"kein-form-Roller":2.016,"istein-yes-Schiff":1.99,"istein-no-Schiff":4.5,"ein-form-Schiff":1.925,"kein-form-Schiff":1.84,"istein-yes-LKW":1.93,"istein-no-LKW":4.5,"ein-form-LKW":2.067,"kein-form-LKW":1.843,"istein-yes-Fahrrad":1.886,"istein-no-Fahrrad":4.5,"ein-form-Fahrrad":2.084,"kein-form-Fahrrad":2.006,"istein-yes-Flugzeug":1.928,"istein-no-Flugzeug":4.5,"ein-form-Flugzeug":2.027,"kein-form-Flugzeug":1.936,"istein-yes-Bus":1.864,"istein-no-Bus":4.5,"ein-form-Bus":1.921,"kein-form-Bus":1.887,"istein-yes-Straßenbahn":1.998,"istein-no-Straßenbahn":4.5,"ein-form-Straßenbahn":1.925,"kein-form-Straßenbahn":1.776,"istein-yes-Zug":1.984,"istein-no-Zug":4.5,"ein-form-Zug":2.107,"kein-form-Zug":1.956,"eine-Straßenbahn":1.931,"ws-Zug":2.949,"ws-Auto":4.5,"ws-Flugzeug":2.722,"sgpl-fahrrader":0.267,"sgpl-zug":0.371,"pl-Auto":0.356,"plsatz-Auto":0.244,"pl-Roller":0.338,"plsatz-Roller":0.315,"pl-Schiff":0.305,"plsatz-Schiff":0.223,"pl-LKW":0.365,"plsatz-LKW":0.233,"pl-Fahrrad":0.406,"plsatz-Fahrrad":0.271,"pl-Flugzeug":0.331,"plsatz-Flugzeug":0.225,"pl-Bus":0.293,"plsatz-Bus":0.23,"pl-Straßenbahn":0.297,"plsatz-Straßenbahn":0.224,"pl-Zug":0.349,"plsatz-Zug":0.22,"pl-complete-fahrrader":0.409,"pl-shoes":0.403,"keine-pl":0.247};
+let UW={"name-pic-Auto":3.96,"art-Auto":3.309,"which-art-Auto":4.193,"artname-Auto":3.993,"name-pic-Roller":3.304,"art-Roller":2.891,"which-art-Roller":3.411,"artname-Roller":3.296,"name-pic-Schiff":3.182,"art-Schiff":2.704,"which-art-Schiff":3.393,"artname-Schiff":3.16,"name-pic-LKW":3.087,"art-LKW":2.879,"which-art-LKW":3.178,"artname-LKW":3.222,"name-pic-Fahrrad":3.508,"art-Fahrrad":2.84,"which-art-Fahrrad":3.775,"artname-Fahrrad":3.323,"name-pic-Flugzeug":3.3,"art-Flugzeug":2.961,"which-art-Flugzeug":3.224,"artname-Flugzeug":3.211,"name-pic-Bus":3.236,"art-Bus":2.602,"which-art-Bus":3.228,"artname-Bus":3.183,"name-pic-Straßenbahn":3.053,"art-Straßenbahn":2.638,"which-art-Straßenbahn":2.951,"artname-Straßenbahn":3.211,"name-pic-Zug":3.137,"art-Zug":2.838,"which-art-Zug":3.263,"artname-Zug":3.28,"dist-LKW":4.153,"dist-Zug":4.022,"dist-Roller":4.5,"col-of-Auto":0.227,"which-col-Auto":0.849,"complete-col-Auto":0.333,"phrase-col-Auto":0.22,"col-of-Roller":0.22,"which-col-Roller":0.404,"complete-col-Roller":0.247,"phrase-col-Roller":0.22,"col-of-Schiff":0.22,"which-col-Schiff":0.324,"complete-col-Schiff":0.22,"phrase-col-Schiff":0.22,"col-of-LKW":0.22,"which-col-LKW":0.376,"complete-col-LKW":0.246,"phrase-col-LKW":0.22,"col-of-Fahrrad":0.22,"which-col-Fahrrad":0.479,"complete-col-Fahrrad":0.236,"phrase-col-Fahrrad":0.22,"col-of-Flugzeug":0.22,"which-col-Flugzeug":0.374,"complete-col-Flugzeug":0.247,"phrase-col-Flugzeug":0.22,"istein-yes-Auto":2.013,"istein-no-Auto":3.336,"ein-form-Auto":2.904,"kein-form-Auto":2.793,"istein-yes-Roller":1.984,"istein-no-Roller":3.39,"ein-form-Roller":2.33,"kein-form-Roller":2.175,"istein-yes-Schiff":1.93,"istein-no-Schiff":2.841,"ein-form-Schiff":2.215,"kein-form-Schiff":2.133,"istein-yes-LKW":1.947,"istein-no-LKW":2.743,"ein-form-LKW":2.229,"kein-form-LKW":2.187,"istein-yes-Fahrrad":1.783,"istein-no-Fahrrad":2.875,"ein-form-Fahrrad":2.421,"kein-form-Fahrrad":2.39,"istein-yes-Flugzeug":1.736,"istein-no-Flugzeug":3.686,"ein-form-Flugzeug":2.157,"kein-form-Flugzeug":2.185,"istein-yes-Bus":2.055,"istein-no-Bus":2.7,"ein-form-Bus":2.304,"kein-form-Bus":2.175,"istein-yes-Straßenbahn":1.823,"istein-no-Straßenbahn":2.696,"ein-form-Straßenbahn":2.116,"kein-form-Straßenbahn":2.064,"istein-yes-Zug":1.867,"istein-no-Zug":2.478,"ein-form-Zug":2.316,"kein-form-Zug":2.205,"eine-Straßenbahn":2.002,"ws-Zug":3.426,"ws-Auto":4.269,"ws-Flugzeug":3.072,"sgpl-fahrrader":0.22,"sgpl-zug":0.253,"pl-Auto":0.297,"plsatz-Auto":0.22,"pl-Roller":0.24,"plsatz-Roller":0.22,"pl-Schiff":0.22,"plsatz-Schiff":0.22,"pl-LKW":0.254,"plsatz-LKW":0.22,"pl-Fahrrad":0.272,"plsatz-Fahrrad":0.22,"pl-Flugzeug":0.223,"plsatz-Flugzeug":0.22,"pl-Bus":0.22,"plsatz-Bus":0.22,"pl-Straßenbahn":0.22,"plsatz-Straßenbahn":0.22,"pl-Zug":0.238,"plsatz-Zug":0.22,"pl-complete-fahrrader":0.277,"pl-shoes":0.22,"keine-pl":0.22};
 function setWeights(w){UW=w||{}}
 function wshuffle(list,rng){return list.map(it=>{const w=UW[it.id]||1;return [Math.max(1e-12,-Math.log(1-rng()))/Math.max(1e-12,w),it]}).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
 function topicQuota(n,topics,rng){
